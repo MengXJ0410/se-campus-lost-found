@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.trainticket.mapper.DashboardMapper">
+
+    <select id="selectSummary" resultType="DashboardResponse">
+        SELECT
+            (SELECT COUNT(*) FROM sys_user WHERE role = 'USER') AS user_count,
+            (SELECT COUNT(*) FROM sys_user WHERE role = 'USER' AND status = 1) AS active_user_count,
+            (SELECT COUNT(*) FROM station) AS station_count,
+            (SELECT COUNT(*) FROM train) AS train_count,
+            (SELECT COUNT(*) FROM train_schedule) AS schedule_count,
+            (SELECT COUNT(*) FROM train_schedule WHERE status = 'OPEN' AND depart_datetime &gt; NOW()) AS upcoming_schedule_count,
+            (SELECT COUNT(*) FROM ticket_order) AS order_count,
+            (SELECT COUNT(*) FROM ticket_order WHERE status = 'PAID') AS paid_order_count,
+            (SELECT COUNT(*) FROM ticket_order WHERE status = 'PENDING_PAYMENT') AS pending_order_count,
+            (SELECT COUNT(*) FROM ticket_order WHERE status = 'CANCELLED') AS cancelled_order_count,
+            (SELECT COUNT(*) FROM ticket_order WHERE status = 'REFUNDED') AS refunded_order_count,
+            (SELECT COUNT(*) FROM ticket_order WHERE DATE(created_at) = CURDATE()) AS today_order_count,
+            (SELECT COALESCE(SUM(quantity), 0) FROM ticket_order WHERE status = 'PAID') AS tickets_sold,
+            (SELECT COALESCE(SUM(quantity), 0) FROM ticket_order
+              WHERE status = 'PAID' AND DATE(pay_time) = CURDATE()) AS today_tickets_sold,
+            (SELECT COALESCE(SUM(total_amount), 0) FROM ticket_order WHERE status = 'PAID') AS total_revenue,
+            (SELECT COALESCE(SUM(total_amount), 0) FROM ticket_order
+              WHERE status = 'PAID' AND DATE(pay_time) = CURDATE()) AS today_revenue,
+            (SELECT COALESCE(SUM(refund_amount), 0) FROM refund_record) AS total_refund_amount,
+            (SELECT COALESCE(SUM(fee_amount), 0) FROM refund_record) AS total_refund_fee
+    </select>
+
+    <select id="selectOrderTrend" resultType="com.trainticket.dto.DashboardResponse$TrendPoint">
+        SELECT DATE(created_at) AS date,
+               COUNT(*) AS order_count,
+               COALESCE(SUM(CASE WHEN pay_time IS NOT NULL THEN total_amount ELSE 0 END), 0) AS paid_amount
+        FROM ticket_order
+        WHERE created_at &gt;= #{startDate}
+        GROUP BY DATE(created_at)
+        ORDER BY date ASC
+    </select>
+
+    <select id="selectTrainTypeTickets" resultType="com.trainticket.dto.DashboardResponse$NameValue">
+        SELECT s.train_type AS name,
+               COALESCE(SUM(o.quantity), 0) AS value
+        FROM ticket_order o
+        JOIN train_schedule s ON s.id = o.schedule_id
+        WHERE o.pay_time IS NOT NULL
+        GROUP BY s.train_type
+        ORDER BY value DESC
+    </select>
+
+    <select id="selectPopularRoutes" resultType="com.trainticket.dto.DashboardResponse$PopularRoute">
+        SELECT CONCAT(ss.name, ' → ', es.name) AS route,
+               COUNT(*) AS order_count,
+               COALESCE(SUM(o.quantity), 0) AS tickets,
+               COALESCE(SUM(o.total_amount), 0) AS amount
+        FROM ticket_order o
+        JOIN train_schedule s ON s.id = o.schedule_id
+        JOIN station ss ON ss.id = s.start_station_id
+        JOIN station es ON es.id = s.end_station_id
+        WHERE o.pay_time IS NOT NULL
+        GROUP BY ss.name, es.name
+        ORDER BY tickets DESC, amount DESC
+        LIMIT 5
+    </select>
+
+</mapper>

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.trainticket.mapper.TrainScheduleMapper">
+
+    <sql id="scheduleColumns">
+        id, train_id, train_no, train_type, start_station_id, end_station_id,
+        depart_datetime, arrive_datetime, status, created_at, updated_at
+    </sql>
+
+    <sql id="viewColumns">
+        s.id, s.train_id, s.train_no, s.train_type,
+        s.start_station_id, ss.name AS start_station_name, ss.city AS start_station_city,
+        s.end_station_id, es.name AS end_station_name, es.city AS end_station_city,
+        s.depart_datetime, s.arrive_datetime,
+        TIMESTAMPDIFF(MINUTE, s.depart_datetime, s.arrive_datetime) AS duration_minutes,
+        s.status, s.created_at, s.updated_at
+    </sql>
+
+    <sql id="viewFrom">
+        FROM train_schedule s
+        JOIN station ss ON ss.id = s.start_station_id
+        JOIN station es ON es.id = s.end_station_id
+    </sql>
+
+    <select id="findById" resultType="TrainSchedule">
+        SELECT <include refid="scheduleColumns"/> FROM train_schedule WHERE id = #{id}
+    </select>
+
+    <select id="findByTrainIdAndDepart" resultType="TrainSchedule">
+        SELECT <include refid="scheduleColumns"/>
+        FROM train_schedule
+        WHERE train_id = #{trainId} AND depart_datetime = #{departDatetime}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO train_schedule (train_id, train_no, train_type, start_station_id, end_station_id,
+                                    depart_datetime, arrive_datetime, status, created_at, updated_at)
+        VALUES (#{trainId}, #{trainNo}, #{trainType}, #{startStationId}, #{endStationId},
+                #{departDatetime}, #{arriveDatetime}, #{status}, NOW(), NOW())
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE train_schedule SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM train_schedule WHERE id = #{id}
+    </delete>
+
+    <select id="countByTrainId" resultType="long">
+        SELECT COUNT(*) FROM train_schedule WHERE train_id = #{trainId}
+    </select>
+
+    <select id="findViewByAdminId" resultType="ScheduleView">
+        SELECT <include refid="viewColumns"/>
+        <include refid="viewFrom"/>
+        WHERE s.id = #{id}
+    </select>
+
+    <select id="findViewByPublicId" resultType="ScheduleView">
+        SELECT <include refid="viewColumns"/>
+        <include refid="viewFrom"/>
+        WHERE s.id = #{id}
+    </select>
+
+    <sql id="adminWhere">
+        <where>
+            <if test="trainNo != null and trainNo != ''">
+                AND (s.train_no LIKE CONCAT('%', #{trainNo}, '%')
+                OR ss.name LIKE CONCAT('%', #{trainNo}, '%')
+                OR es.name LIKE CONCAT('%', #{trainNo}, '%'))
+            </if>
+            <if test="date != null">
+                AND s.depart_datetime &gt;= #{date}
+                AND s.depart_datetime &lt; DATE_ADD(#{date}, INTERVAL 1 DAY)
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="searchAdmin" resultType="ScheduleView">
+        SELECT <include refid="viewColumns"/>
+        <include refid="viewFrom"/>
+        <include refid="adminWhere"/>
+        ORDER BY s.depart_datetime DESC, s.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(*)
+        <include refid="viewFrom"/>
+        <include refid="adminWhere"/>
+    </select>
+
+    <sql id="ticketSearchWhere">
+        <where>
+            s.status = 'OPEN'
+            AND s.depart_datetime &gt; NOW()
+            AND s.start_station_id = #{fromStationId}
+            AND s.end_station_id = #{toStationId}
+            AND s.depart_datetime &gt;= #{date}
+            AND s.depart_datetime &lt; DATE_ADD(#{date}, INTERVAL 1 DAY)
+            <if test="trainType != null">
+                AND s.train_type = #{trainType}
+            </if>
+            AND EXISTS (
+                SELECT 1 FROM ticket_inventory i
+                WHERE i.schedule_id = s.id
+                  AND i.available_stock &gt; 0
+                <if test="minPrice != null">
+                    AND i.price &gt;= #{minPrice}
+                </if>
+                <if test="maxPrice != null">
+                    AND i.price &lt;= #{maxPrice}
+                </if>
+            )
+        </where>
+    </sql>
+
+    <select id="searchTickets" resultType="ScheduleView">
+        SELECT <include refid="viewColumns"/>, mp.min_price
+        <include refid="viewFrom"/>
+        LEFT JOIN (
+            SELECT schedule_id, MIN(price) AS min_price
+            FROM ticket_inventory
+            WHERE available_stock &gt; 0
+            GROUP BY schedule_id
+        ) mp ON mp.schedule_id = s.id
+        <include refid="ticketSearchWhere"/>
+        <choose>
+            <when test="sort == 'price'">
+                ORDER BY mp.min_price ASC, s.depart_datetime ASC, s.id ASC
+            </when>
+            <when test="sort == 'duration'">
+                ORDER BY TIMESTAMPDIFF(MINUTE, s.depart_datetime, s.arrive_datetime) ASC,
+                         s.depart_datetime ASC, s.id ASC
+            </when>
+            <otherwise>
+                ORDER BY s.depart_datetime ASC, s.id ASC
+            </otherwise>
+        </choose>
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countTickets" resultType="long">
+        SELECT COUNT(*)
+        <include refid="viewFrom"/>
+        <include refid="ticketSearchWhere"/>
+    </select>
+
+</mapper>

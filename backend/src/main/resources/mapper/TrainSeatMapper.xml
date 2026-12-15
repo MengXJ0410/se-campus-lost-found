@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.trainticket.mapper.TrainSeatMapper">
+
+    <sql id="seatColumns">
+        id, train_id, seat_type, price, default_stock, created_at, updated_at
+    </sql>
+
+    <select id="findByTrainId" resultType="TrainSeat">
+        SELECT <include refid="seatColumns"/>
+        FROM train_seat
+        WHERE train_id = #{trainId}
+        ORDER BY FIELD(seat_type, 'BUSINESS_CLASS', 'FIRST_CLASS', 'SECOND_CLASS',
+                       'SOFT_SLEEPER', 'HARD_SLEEPER', 'HARD_SEAT')
+    </select>
+
+    <select id="findByTrainIds" resultType="TrainSeat">
+        SELECT <include refid="seatColumns"/>
+        FROM train_seat
+        WHERE train_id IN
+        <foreach collection="trainIds" item="trainId" open="(" separator="," close=")">
+            #{trainId}
+        </foreach>
+        ORDER BY train_id ASC,
+                 FIELD(seat_type, 'BUSINESS_CLASS', 'FIRST_CLASS', 'SECOND_CLASS',
+                       'SOFT_SLEEPER', 'HARD_SLEEPER', 'HARD_SEAT')
+    </select>
+
+    <insert id="insertBatch">
+        INSERT INTO train_seat (train_id, seat_type, price, default_stock, created_at, updated_at)
+        VALUES
+        <foreach collection="seats" item="seat" separator=",">
+            (#{seat.trainId}, #{seat.seatType}, #{seat.price}, #{seat.defaultStock}, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <delete id="deleteByTrainId">
+        DELETE FROM train_seat WHERE train_id = #{trainId}
+    </delete>
+
+</mapper>

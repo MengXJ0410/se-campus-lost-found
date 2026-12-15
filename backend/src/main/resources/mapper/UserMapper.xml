@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.trainticket.mapper.UserMapper">
+
+    <sql id="userColumns">
+        id, username, password, real_name, phone, email, role, status, last_login_at, created_at, updated_at
+    </sql>
+
+    <select id="findById" resultType="User">
+        SELECT <include refid="userColumns"/> FROM sys_user WHERE id = #{id}
+    </select>
+
+    <select id="findByUsername" resultType="User">
+        SELECT <include refid="userColumns"/> FROM sys_user WHERE username = #{username}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (username, password, real_name, phone, email, role, status, created_at, updated_at)
+        VALUES (#{username}, #{password}, #{realName}, #{phone}, #{email}, #{role}, #{status}, NOW(), NOW())
+    </insert>
+
+    <update id="updateLoginTime">
+        UPDATE sys_user SET last_login_at = #{lastLoginAt}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="updateProfile">
+        UPDATE sys_user
+        SET real_name = #{realName}, phone = #{phone}, email = #{email}, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE sys_user SET password = #{password}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <sql id="searchWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (username LIKE CONCAT('%', #{keyword}, '%')
+                OR real_name LIKE CONCAT('%', #{keyword}, '%')
+                OR phone LIKE CONCAT('%', #{keyword}, '%')
+                OR email LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="role != null">
+                AND role = #{role}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="User">
+        SELECT <include refid="userColumns"/>
+        FROM sys_user
+        <include refid="searchWhere"/>
+        ORDER BY id ASC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*) FROM sys_user
+        <include refid="searchWhere"/>
+    </select>
+
+    <update id="updateByAdmin">
+        UPDATE sys_user
+        SET real_name = #{realName}, phone = #{phone}, email = #{email},
+            role = #{role}, status = #{status}, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE sys_user SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="resetPassword">
+        UPDATE sys_user SET password = #{password}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <select id="countEnabledAdmins" resultType="long">
+        SELECT COUNT(*) FROM sys_user WHERE role = 'ADMIN' AND status = 1
+    </select>
+
+</mapper>

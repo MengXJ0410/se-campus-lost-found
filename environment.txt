@@ -1,0 +1,136 @@
+========================================================================
+车票预订系统（se-train-ticket）开发环境说明 environment.txt
+最后更新：2026-12-15
+========================================================================
+
+一、本机实际验证过的开发环境
+------------------------------------------------------------------------
+操作系统        Windows 11 (PowerShell 5.1)
+JDK             C:\Java\jdk-17        （java 17.0.14 LTS，项目编译目标 Java 17）
+Maven           C:\apache-maven-4.0.0-rc-5 （mvn 4.0.0-rc-5，项目同时兼容 Maven 3.9+）
+Node.js         v24.11.0              （npm 11.6.1，npm registry 使用 npmmirror）
+MySQL           C:\Program Files\MySQL\MySQL Server 8.0 （8.0.43）
+Git             git 2.x
+浏览器          Chrome / Edge 最新版
+
+说明：
+- 系统已有 MySQL80 服务监听 3306，但本项目未使用该服务；为避免影响其他项目，
+  项目使用独立数据目录与独立端口 3307 启动本地 MySQL 实例。
+- JDK 17 未设置系统 JAVA_HOME 时，可在当前 PowerShell 会话执行：
+      $env:JAVA_HOME = 'C:\Java\jdk-17'
+      $env:Path = "$env:JAVA_HOME\bin;$env:Path"
+  然后执行 mvn -version 应显示 Java version: 17.x。
+
+二、项目专用 MySQL 实例（本机）
+------------------------------------------------------------------------
+数据目录        <项目根>/.local/mysql-data          （已被 .gitignore 忽略）
+配置文件        <项目根>/.local/my-local.cnf
+端口            3307
+绑定地址        127.0.0.1
+数据库          se_train_ticket        业务库
+                se_train_ticket_test   自动化测试库
+应用账号        ticket_app（仅授予上述两个库的权限，密码见本地未提交配置）
+错误日志        <项目根>/.local/mysql-error.log
+
+首次初始化（在项目根目录 D:\se-kcsj\se-train-ticket 下执行）：
+  $mysqlBin = 'C:\Program Files\MySQL\MySQL Server 8.0\bin'
+  New-Item -ItemType Directory -Force -Path .local | Out-Null
+  & "$mysqlBin\mysqld.exe" --no-defaults --initialize-insecure `
+      --basedir="C:/Program Files/MySQL/MySQL Server 8.0" `
+      --datadir="D:/se-kcsj/se-train-ticket/.local/mysql-data" --console
+
+创建 .local/my-local.cnf（把路径替换为本机项目绝对路径，使用正斜杠）：
+  [mysqld]
+  basedir=C:/Program Files/MySQL/MySQL Server 8.0
+  datadir=D:/se-kcsj/se-train-ticket/.local/mysql-data
+  port=3307
+  bind-address=127.0.0.1
+  mysqlx=0
+  character-set-server=utf8mb4
+  collation-server=utf8mb4_0900_ai_ci
+  default-time-zone=+08:00
+  lc-messages-dir=C:/Program Files/MySQL/MySQL Server 8.0/share
+  log-error=D:/se-kcsj/se-train-ticket/.local/mysql-error.log
+  pid-file=D:/se-kcsj/se-train-ticket/.local/mysql.pid
+
+启动实例（后台运行）：
+  Start-Process -FilePath "$mysqlBin\mysqld.exe" `
+      -ArgumentList '--defaults-file=D:/se-kcsj/se-train-ticket/.local/my-local.cnf' -WindowStyle Hidden
+
+验证连接：
+  & "$mysqlBin\mysql.exe" --host=127.0.0.1 --port=3307 --user=root --execute="SELECT VERSION();"
+
+停止实例（二选一）：
+  & "$mysqlBin\mysqladmin.exe" --host=127.0.0.1 --port=3307 --user=root shutdown
+  或结束 .local/mysql.pid 中记录的进程。
+
+其他开发者使用自己的 MySQL 8.0（3306 或任意端口）时：
+  1) 用管理员账号执行 database/schema.sql 与 database/seed.sql；
+  2) 执行 database/create-app-user.sql.example 创建应用账号（可自行修改密码）；
+  3) 复制 backend/src/main/resources/application-local.yml.example 为
+     application-local.yml，填写自己的数据库 URL、账号、密码与 JWT 密钥；
+  4) application-local.yml 已被 .gitignore 忽略，禁止提交真实密码与密钥。
+
+三、初始化业务库与模拟数据（本机示例，root 为项目实例的免密管理员）
+------------------------------------------------------------------------
+  $mysql = 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe'
+  & $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 `
+      --execute="source D:/se-kcsj/se-train-ticket/database/schema.sql"
+  & $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 `
+      --execute="source D:/se-kcsj/se-train-ticket/database/seed.sql"
+
+  自动化测试库：将 database/schema.sql 中数据库名替换为 se_train_ticket_test 后执行
+  （也可使用 scripts/init-test-db.ps1 完成业务库/测试库的初始化，详见 README）。
+
+四、后端配置与启动
+------------------------------------------------------------------------
+工作目录        backend
+配置模板        backend/src/main/resources/application-local.yml.example
+本地配置        backend/src/main/resources/application-local.yml（不提交）
+默认配置        backend/src/main/resources/application.yml（仅非敏感项，激活 local profile）
+服务端口        8080
+接口前缀        /api
+健康检查        GET http://localhost:8080/api/health
+Swagger UI      http://localhost:8080/swagger-ui.html
+
+启动：
+  cd backend
+  $env:JAVA_HOME = 'C:\Java\jdk-17'
+  mvn spring-boot:run
+打包运行：
+  mvn clean package -DskipTests
+  java -jar target/train-ticket-backend-1.0.0.jar
+
+五、前端配置与启动
+------------------------------------------------------------------------
+工作目录        frontend
+开发端口        5173
+接口代理        /api -> http://localhost:8080（见 vite.config.js）
+安装依赖        npm install
+启动开发服务    npm run dev
+生产构建        npm run build（产物位于 frontend/dist）
+
+六、演示账号（仅用于本地模拟数据）
+------------------------------------------------------------------------
+管理员          admin    / Admin@123
+普通用户        demo     / User@123
+其他用户        alice、bob、charlie / User@123
+
+七、常用验证命令
+------------------------------------------------------------------------
+后端单元测试与接口测试（需要测试库 se_train_ticket_test 已初始化）：
+  cd backend
+  mvn test
+前端生产构建：
+  cd frontend
+  npm run build
+接口冒烟测试（系统启动后）：
+  powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
+
+八、注意事项
+------------------------------------------------------------------------
+1. 不要提交 backend/src/main/resources/application-local.yml、.local/、.env
+   以及任何真实数据库密码、JWT 密钥。
+2. seed.sql 中的发车计划以执行脚本当天为基准向后生成 14 天，
+   若演示数据过期，可重新执行 database/schema.sql 与 database/seed.sql。
+3. 本系统为课程设计模拟系统，不接入真实铁路服务与支付平台。

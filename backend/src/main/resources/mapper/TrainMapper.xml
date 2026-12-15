@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.trainticket.mapper.TrainMapper">
+
+    <sql id="trainColumns">
+        id, train_no, train_type, start_station_id, end_station_id, depart_time, arrive_time,
+        arrive_day_offset, duration_minutes, status, created_at, updated_at
+    </sql>
+
+    <sql id="trainViewColumns">
+        t.id, t.train_no, t.train_type, t.start_station_id, ss.name AS start_station_name,
+        t.end_station_id, es.name AS end_station_name, t.depart_time, t.arrive_time,
+        t.arrive_day_offset, t.duration_minutes, t.status, t.created_at, t.updated_at
+    </sql>
+
+    <sql id="trainViewFrom">
+        FROM train t
+        JOIN station ss ON ss.id = t.start_station_id
+        JOIN station es ON es.id = t.end_station_id
+    </sql>
+
+    <select id="findById" resultType="Train">
+        SELECT <include refid="trainColumns"/> FROM train WHERE id = #{id}
+    </select>
+
+    <select id="findByTrainNo" resultType="Train">
+        SELECT <include refid="trainColumns"/> FROM train WHERE train_no = #{trainNo}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO train (train_no, train_type, start_station_id, end_station_id, depart_time, arrive_time,
+                           arrive_day_offset, duration_minutes, status, created_at, updated_at)
+        VALUES (#{trainNo}, #{trainType}, #{startStationId}, #{endStationId}, #{departTime}, #{arriveTime},
+                #{arriveDayOffset}, #{durationMinutes}, #{status}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE train
+        SET train_no = #{trainNo}, train_type = #{trainType}, start_station_id = #{startStationId},
+            end_station_id = #{endStationId}, depart_time = #{departTime}, arrive_time = #{arriveTime},
+            arrive_day_offset = #{arriveDayOffset}, duration_minutes = #{durationMinutes},
+            status = #{status}, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE train SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM train WHERE id = #{id}
+    </delete>
+
+    <select id="countSchedules" resultType="long">
+        SELECT COUNT(*) FROM train_schedule WHERE train_id = #{trainId}
+    </select>
+
+    <select id="findViewById" resultType="TrainView">
+        SELECT <include refid="trainViewColumns"/>
+        <include refid="trainViewFrom"/>
+        WHERE t.id = #{id}
+    </select>
+
+    <sql id="searchWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (t.train_no LIKE CONCAT('%', #{keyword}, '%')
+                OR ss.name LIKE CONCAT('%', #{keyword}, '%')
+                OR es.name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="trainType != null">
+                AND t.train_type = #{trainType}
+            </if>
+            <if test="status != null">
+                AND t.status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="TrainView">
+        SELECT <include refid="trainViewColumns"/>
+        <include refid="trainViewFrom"/>
+        <include refid="searchWhere"/>
+        ORDER BY t.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*)
+        FROM train t
+        JOIN station ss ON ss.id = t.start_station_id
+        JOIN station es ON es.id = t.end_station_id
+        <include refid="searchWhere"/>
+    </select>
+
+    <select id="findEnabledOptions" resultType="TrainView">
+        SELECT <include refid="trainViewColumns"/>
+        <include refid="trainViewFrom"/>
+        WHERE t.status = 1
+        ORDER BY t.train_no ASC
+    </select>
+
+</mapper>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.trainticket.mapper.RefundRecordMapper">
+
+    <sql id="refundColumns">
+        id, refund_no, order_id, user_id, refund_amount, fee_amount, reason, status, created_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO refund_record (refund_no, order_id, user_id, refund_amount, fee_amount, reason, status, created_at)
+        VALUES (#{refundNo}, #{orderId}, #{userId}, #{refundAmount}, #{feeAmount}, #{reason}, #{status}, #{createdAt})
+    </insert>
+
+    <select id="findByOrderId" resultType="RefundRecord">
+        SELECT <include refid="refundColumns"/> FROM refund_record WHERE order_id = #{orderId}
+    </select>
+
+</mapper>

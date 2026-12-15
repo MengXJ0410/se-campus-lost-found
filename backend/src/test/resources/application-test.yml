@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:mysql://127.0.0.1:3307/se_train_ticket_test?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${TEST_DB_USERNAME:ticket_app}
+    password: ${TEST_DB_PASSWORD:}
+  sql:
+    init:
+      mode: never
+
+app:
+  jwt:
+    # 仅用于自动化测试的专用密钥，不是生产/本地环境密钥
+    secret: test-only-jwt-secret-key-for-train-ticket-integration-tests-2026-0123456789
+    expiration-minutes: 1440
+    issuer: train-ticket-system
+  order:
+    pay-timeout-minutes: 30
+    max-tickets-per-order: 4
+  expiry:
+    scan-enabled: false
+  cors:
+    allowed-origins: http://localhost:5173
+
+logging:
+  level:
+    root: WARN
+    com.trainticket: INFO
+    org.springframework: WARN

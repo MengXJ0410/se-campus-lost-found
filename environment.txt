@@ -11,7 +11,8 @@ Maven           C:\apache-maven-4.0.0-rc-5 （mvn 4.0.0-rc-5，项目同时兼�
 Node.js         v24.11.0              （npm 11.6.1，npm registry 使用 npmmirror）
 MySQL           C:\Program Files\MySQL\MySQL Server 8.0 （8.0.43）
 Git             git 2.x
-浏览器          Chrome / Edge 最新版
+浏览器          OpenCode 内置 Chromium（联调实际使用，1000×700 视口）；亦兼容 Chrome / Edge 最新版
+数据库客户端    mysql.exe（MySQL Server 8.0 自带）
 
 说明：
 - 系统已有 MySQL80 服务监听 3306，但本项目未使用该服务；为避免影响其他项目，
@@ -79,8 +80,10 @@ Git             git 2.x
   & $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 `
       --execute="source D:/se-kcsj/se-train-ticket/database/seed.sql"
 
-  自动化测试库：将 database/schema.sql 中数据库名替换为 se_train_ticket_test 后执行
-  （也可使用 scripts/init-test-db.ps1 完成业务库/测试库的初始化，详见 README）。
+  自动化测试库：执行 scripts/init-test-db.ps1 自动将 schema.sql / seed.sql 的库名替换为
+  se_train_ticket_test 并初始化（临时 SQL 写入 .local/test-db/，不修改受版本控制的文件）：
+      powershell -ExecutionPolicy Bypass -File scripts/init-test-db.ps1
+  本机预期计数：users=5, schedules=224, orders=12（种子数据）。
 
 四、后端配置与启动
 ------------------------------------------------------------------------
@@ -118,14 +121,41 @@ Swagger UI      http://localhost:8080/swagger-ui.html
 
 七、常用验证命令
 ------------------------------------------------------------------------
-后端单元测试与接口测试（需要测试库 se_train_ticket_test 已初始化）：
+后端单元测试与接口集成测试（需要测试库 se_train_ticket_test 已初始化）：
+  powershell -ExecutionPolicy Bypass -File scripts/init-test-db.ps1
+  $env:TEST_DB_PASSWORD = '<ticket_app 的本地密码，见未提交的 application-local.yml>'
   cd backend
+  $env:JAVA_HOME = 'C:\Java\jdk-17'
   mvn test
+  预期：Tests run: 38, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS
+
 前端生产构建：
   cd frontend
+  npm install
   npm run build
-接口冒烟测试（系统启动后）：
+
+接口冒烟测试（后端服务启动后，在项目根目录执行）：
   powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
+  预期末行：Smoke test summary: 45 passed, 0 failed
+  说明：脚本会创建临时用户/订单/车站；如需保持业务库为干净种子状态，
+        执行完后重新运行 schema.sql 与 seed.sql。
+
+Swagger / OpenAPI 检查：
+  http://localhost:8080/swagger-ui.html（302 跳转到 /swagger-ui/index.html）
+  http://localhost:8080/v3/api-docs（32 个路径模板）
+
+项目文档索引：
+  README.md
+  Updatelog.md
+  docs/01-需求规格说明书.md
+  docs/02-系统设计说明书.md
+  docs/03-详细设计说明书.md
+  docs/04-数据库设计说明书.md
+  docs/05-接口设计文档.md
+  docs/06-测试报告.md
+  docs/07-部署与运行指南.md
+  docs/08-课程设计报告.md
+  docs/screenshots/（实际运行截图）
 
 八、注意事项
 ------------------------------------------------------------------------
@@ -134,3 +164,6 @@ Swagger UI      http://localhost:8080/swagger-ui.html
 2. seed.sql 中的发车计划以执行脚本当天为基准向后生成 14 天，
    若演示数据过期，可重新执行 database/schema.sql 与 database/seed.sql。
 3. 本系统为课程设计模拟系统，不接入真实铁路服务与支付平台。
+4. scripts/*.ps1 设计为 ASCII-only，以兼容 Windows PowerShell 5.1；
+   请通过 powershell -ExecutionPolicy Bypass -File 执行。
+5. springdoc 版本固定为 2.6.0（与 Spring Boot 3.3.4 兼容），不要升级到 2.8.x。

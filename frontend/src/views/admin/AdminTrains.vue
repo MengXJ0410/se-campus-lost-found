@@ -215,7 +215,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Clock, Delete, InfoFilled, Plus, Right, Search } from '@element-plus/icons-vue'
 import { adminApi } from '@/api'
 import { SEAT_TYPES, SEAT_TYPE_MAP, TRAIN_TYPES } from '@/constants'
-import { formatDuration, formatTime, todayStr } from '@/utils/format'
+import { formatDuration, formatTime } from '@/utils/format'
 
 const loading = ref(false)
 const list = ref([])

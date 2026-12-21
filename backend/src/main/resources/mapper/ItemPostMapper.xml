@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campuslostfound.mapper.ItemPostMapper">
+
+    <sql id="postColumns">
+        id, post_type, title, description, category_id, location_id, place_detail, event_time,
+        publisher_id, cover_image, status, audit_remark, view_count, created_at, updated_at
+    </sql>
+
+    <sql id="viewColumns">
+        p.id, p.post_type, p.title, p.description, p.category_id, c.name AS category_name,
+        p.location_id, l.name AS location_name, l.area AS location_area, p.place_detail,
+        p.event_time, p.publisher_id, u.username AS publisher_username, u.real_name AS publisher_real_name,
+        p.cover_image, p.status, p.audit_remark, p.view_count,
+        (SELECT COUNT(*) FROM claim_application ca WHERE ca.post_id = p.id) AS claim_count,
+        (SELECT COUNT(*) FROM claim_application ca WHERE ca.post_id = p.id AND ca.status = 'PENDING') AS pending_claim_count,
+        p.created_at, p.updated_at
+    </sql>
+
+    <sql id="viewFrom">
+        FROM item_post p
+        JOIN category c ON c.id = p.category_id
+        JOIN campus_location l ON l.id = p.location_id
+        JOIN sys_user u ON u.id = p.publisher_id
+    </sql>
+
+    <select id="findById" resultType="ItemPost">
+        SELECT <include refid="postColumns"/> FROM item_post WHERE id = #{id}
+    </select>
+
+    <select id="findByIdForUpdate" resultType="ItemPost">
+        SELECT <include refid="postColumns"/> FROM item_post WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO item_post (post_type, title, description, category_id, location_id, place_detail, event_time,
+                               publisher_id, cover_image, status, audit_remark, view_count, created_at, updated_at)
+        VALUES (#{postType}, #{title}, #{description}, #{categoryId}, #{locationId}, #{placeDetail}, #{eventTime},
+                #{publisherId}, #{coverImage}, #{status}, #{auditRemark}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE item_post
+        SET post_type = #{postType}, title = #{title}, description = #{description},
+            category_id = #{categoryId}, location_id = #{locationId}, place_detail = #{placeDetail},
+            event_time = #{eventTime}, cover_image = #{coverImage}, status = #{status},
+            audit_remark = #{auditRemark}, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE item_post SET status = #{status}, audit_remark = #{auditRemark}, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementViewCount">
+        UPDATE item_post SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM item_post WHERE id = #{id}
+    </delete>
+
+    <select id="countClaimsByPostId" resultType="long">
+        SELECT COUNT(*) FROM claim_application WHERE post_id = #{postId}
+    </select>
+
+    <select id="findViewById" resultType="PostView">
+        SELECT <include refid="viewColumns"/>
+        <include refid="viewFrom"/>
+        WHERE p.id = #{id}
+    </select>
+
+    <sql id="publicWhere">
+        <where>
+            p.status = 'PUBLISHED'
+            <if test="keyword != null and keyword != ''">
+                AND (p.title LIKE CONCAT('%', #{keyword}, '%')
+                OR p.description LIKE CONCAT('%', #{keyword}, '%')
+                OR p.place_detail LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="postType != null">
+                AND p.post_type = #{postType}
+            </if>
+            <if test="categoryId != null">
+                AND p.category_id = #{categoryId}
+            </if>
+            <if test="locationId != null">
+                AND p.location_id = #{locationId}
+            </if>
+            <if test="dateFrom != null">
+                AND p.event_time &gt;= #{dateFrom}
+            </if>
+            <if test="dateTo != null">
+                AND p.event_time &lt; DATE_ADD(#{dateTo}, INTERVAL 1 DAY)
+            </if>
+        </where>
+    </sql>
+
+    <select id="searchPublic" resultType="PostView">
+        SELECT <include refid="viewColumns"/>
+        <include refid="viewFrom"/>
+        <include refid="publicWhere"/>
+        <choose>
+            <when test="sort == 'eventTime'">
+                ORDER BY p.event_time DESC, p.id DESC
+            </when>
+            <otherwise>
+                ORDER BY p.created_at DESC, p.id DESC
+            </otherwise>
+        </choose>
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countPublic" resultType="long">
+        SELECT COUNT(*)
+        <include refid="viewFrom"/>
+        <include refid="publicWhere"/>
+    </select>
+
+    <sql id="mineWhere">
+        <where>
+            p.publisher_id = #{publisherId}
+            <if test="keyword != null and keyword != ''">
+                AND (p.title LIKE CONCAT('%', #{keyword}, '%')
+                OR p.description LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND p.status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="searchMine" resultType="PostView">
+        SELECT <include refid="viewColumns"/>
+        <include refid="viewFrom"/>
+        <include refid="mineWhere"/>
+        ORDER BY p.created_at DESC, p.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countMine" resultType="long">
+        SELECT COUNT(*)
+        <include refid="viewFrom"/>
+        <include refid="mineWhere"/>
+    </select>
+
+    <sql id="adminWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (p.title LIKE CONCAT('%', #{keyword}, '%')
+                OR p.description LIKE CONCAT('%', #{keyword}, '%')
+                OR p.place_detail LIKE CONCAT('%', #{keyword}, '%')
+                OR u.username LIKE CONCAT('%', #{keyword}, '%')
+                OR u.real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND p.status = #{status}
+            </if>
+            <if test="postType != null">
+                AND p.post_type = #{postType}
+            </if>
+            <if test="categoryId != null">
+                AND p.category_id = #{categoryId}
+            </if>
+        </where>
+    </sql>
+
+    <select id="searchAdmin" resultType="PostView">
+        SELECT <include refid="viewColumns"/>
+        <include refid="viewFrom"/>
+        <include refid="adminWhere"/>
+        ORDER BY FIELD(p.status, 'PENDING_REVIEW', 'PUBLISHED', 'RESERVED', 'COMPLETED', 'REJECTED', 'OFF_SHELF'),
+                 p.created_at DESC, p.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(*)
+        <include refid="viewFrom"/>
+        <include refid="adminWhere"/>
+    </select>
+
+</mapper>

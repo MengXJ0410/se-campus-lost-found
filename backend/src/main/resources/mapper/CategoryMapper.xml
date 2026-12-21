@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campuslostfound.mapper.CategoryMapper">
+
+    <sql id="categoryColumns">
+        id, name, sort_order, status, created_at, updated_at
+    </sql>
+
+    <sql id="adminViewColumns">
+        c.id, c.name, c.sort_order, c.status, c.created_at, c.updated_at,
+        (SELECT COUNT(*) FROM item_post p WHERE p.category_id = c.id) AS post_count
+    </sql>
+
+    <select id="findEnabledViews" resultType="CategoryView">
+        SELECT c.id, c.name, c.sort_order, c.status, c.created_at, c.updated_at,
+               (SELECT COUNT(*) FROM item_post p
+                 WHERE p.category_id = c.id AND p.status IN ('PUBLISHED', 'RESERVED', 'COMPLETED')) AS post_count
+        FROM category c
+        WHERE c.status = 1
+        ORDER BY c.sort_order ASC, c.id ASC
+    </select>
+
+    <select id="findViewById" resultType="CategoryView">
+        SELECT <include refid="adminViewColumns"/> FROM category c WHERE c.id = #{id}
+    </select>
+
+    <select id="findById" resultType="Category">
+        SELECT <include refid="categoryColumns"/> FROM category WHERE id = #{id}
+    </select>
+
+    <select id="findByName" resultType="Category">
+        SELECT <include refid="categoryColumns"/> FROM category WHERE name = #{name}
+    </select>
+
+    <sql id="searchWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="CategoryView">
+        SELECT <include refid="adminViewColumns"/>
+        FROM category c
+        <include refid="searchWhere"/>
+        ORDER BY c.sort_order ASC, c.id ASC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*) FROM category
+        <include refid="searchWhere"/>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO category (name, sort_order, status, created_at, updated_at)
+        VALUES (#{name}, #{sortOrder}, #{status}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE category
+        SET name = #{name}, sort_order = #{sortOrder}, status = #{status}, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM category WHERE id = #{id}
+    </delete>
+
+    <select id="countPosts" resultType="long">
+        SELECT COUNT(*) FROM item_post WHERE category_id = #{categoryId}
+    </select>
+
+</mapper>

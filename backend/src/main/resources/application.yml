@@ -7,14 +7,14 @@ server:
 
 spring:
   application:
-    name: train-ticket-backend
+    name: campus-lost-found-backend
   profiles:
     # 本地敏感配置放在 application-local.yml（已加入 .gitignore）
     active: ${SPRING_PROFILES_ACTIVE:local}
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://127.0.0.1:3307/se_train_ticket?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: ticket_app
+    url: jdbc:mysql://127.0.0.1:3307/campus_lost_found?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: lostfound_app
     password: ""
     hikari:
       maximum-pool-size: 20
@@ -26,13 +26,17 @@ spring:
     default-property-inclusion: always
     serialization:
       write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 30MB
   mvc:
     problemdetails:
       enabled: false
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml
-  type-aliases-package: com.trainticket.entity,com.trainticket.dto
+  type-aliases-package: com.campuslostfound.entity,com.campuslostfound.dto
   configuration:
     map-underscore-to-camel-case: true
     default-enum-type-handler: org.apache.ibatis.type.EnumTypeHandler
@@ -43,15 +47,12 @@ app:
     # 密钥仅在 application-local.yml 或环境变量中提供，至少 32 字节
     secret: ""
     expiration-minutes: 1440
-    issuer: train-ticket-system
-  order:
-    pay-timeout-minutes: 30
-    max-tickets-per-order: 4
+    issuer: campus-lost-found-system
+  upload:
+    # 商品/信息图片本地存储目录（相对后端工作目录），映射为 /uploads/**
+    dir: ./uploads
   cors:
     allowed-origins: http://localhost:5173,http://127.0.0.1:5173
-  expiry:
-    scan-enabled: true
-    scan-interval-ms: 15000
 
 springdoc:
   api-docs:
@@ -63,5 +64,5 @@ springdoc:
 logging:
   level:
     root: INFO
-    com.trainticket: INFO
-    com.trainticket.mapper: INFO
+    com.campuslostfound: INFO
+    com.campuslostfound.mapper: INFO

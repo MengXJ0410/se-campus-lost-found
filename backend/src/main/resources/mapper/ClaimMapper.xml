@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campuslostfound.mapper.ClaimMapper">
+
+    <sql id="claimColumns">
+        id, claim_no, post_id, claimant_id, publisher_id, proof_description, contact_phone, status,
+        review_remark, reviewed_at, cancelled_at, handover_time, handover_remark, created_at, updated_at
+    </sql>
+
+    <sql id="responseColumns">
+        cl.id, cl.claim_no, cl.post_id, p.post_type, p.title AS post_title, p.cover_image AS post_cover_image,
+        c.name AS category_name, l.name AS location_name, p.place_detail, p.event_time,
+        cl.publisher_id, pu.username AS publisher_username, pu.real_name AS publisher_real_name,
+        cl.claimant_id, cu.username AS claimant_username, cu.real_name AS claimant_real_name,
+        cl.proof_description, cl.contact_phone, cl.status, cl.review_remark, cl.reviewed_at, cl.cancelled_at,
+        cl.handover_time, cl.handover_remark, cl.created_at, cl.updated_at
+    </sql>
+
+    <sql id="responseFrom">
+        FROM claim_application cl
+        JOIN item_post p ON p.id = cl.post_id
+        JOIN category c ON c.id = p.category_id
+        JOIN campus_location l ON l.id = p.location_id
+        JOIN sys_user pu ON pu.id = cl.publisher_id
+        JOIN sys_user cu ON cu.id = cl.claimant_id
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO claim_application (claim_no, post_id, claimant_id, publisher_id, proof_description, contact_phone,
+                                       status, review_remark, reviewed_at, cancelled_at, handover_time, handover_remark,
+                                       created_at, updated_at)
+        VALUES (#{claimNo}, #{postId}, #{claimantId}, #{publisherId}, #{proofDescription}, #{contactPhone},
+                #{status}, #{reviewRemark}, #{reviewedAt}, #{cancelledAt}, #{handoverTime}, #{handoverRemark},
+                #{createdAt}, #{updatedAt})
+    </insert>
+
+    <select id="findById" resultType="ClaimApplication">
+        SELECT <include refid="claimColumns"/> FROM claim_application WHERE id = #{id}
+    </select>
+
+    <select id="findByIdForUpdate" resultType="ClaimApplication">
+        SELECT <include refid="claimColumns"/> FROM claim_application WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <select id="findActiveByPostAndClaimant" resultType="ClaimApplication">
+        SELECT <include refid="claimColumns"/>
+        FROM claim_application
+        WHERE post_id = #{postId} AND claimant_id = #{claimantId} AND status IN ('PENDING', 'APPROVED')
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findApprovedByPost" resultType="ClaimApplication">
+        SELECT <include refid="claimColumns"/>
+        FROM claim_application
+        WHERE post_id = #{postId} AND status = 'APPROVED'
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findPendingByPostExcept" resultType="ClaimApplication">
+        SELECT <include refid="claimColumns"/>
+        FROM claim_application
+        WHERE post_id = #{postId} AND status = 'PENDING' AND id &lt;&gt; #{excludeId}
+        ORDER BY id ASC
+    </select>
+
+    <select id="findResponseById" resultType="ClaimResponse">
+        SELECT <include refid="responseColumns"/>
+        <include refid="responseFrom"/>
+        WHERE cl.id = #{id}
+    </select>
+
+    <sql id="searchWhere">
+        <where>
+            <if test="userId != null and partyRole == 'CLAIMANT'">
+                AND cl.claimant_id = #{userId}
+            </if>
+            <if test="userId != null and partyRole == 'PUBLISHER'">
+                AND cl.publisher_id = #{userId}
+            </if>
+            <if test="postId != null">
+                AND cl.post_id = #{postId}
+            </if>
+            <if test="status != null">
+                AND cl.status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (cl.claim_no LIKE CONCAT('%', #{keyword}, '%')
+                OR p.title LIKE CONCAT('%', #{keyword}, '%')
+                OR cu.username LIKE CONCAT('%', #{keyword}, '%')
+                OR cu.real_name LIKE CONCAT('%', #{keyword}, '%')
+                OR pu.username LIKE CONCAT('%', #{keyword}, '%')
+                OR pu.real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="searchResponses" resultType="ClaimResponse">
+        SELECT <include refid="responseColumns"/>
+        <include refid="responseFrom"/>
+        <include refid="searchWhere"/>
+        ORDER BY cl.created_at DESC, cl.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countResponses" resultType="long">
+        SELECT COUNT(*)
+        <include refid="responseFrom"/>
+        <include refid="searchWhere"/>
+    </select>
+
+    <update id="approve">
+        UPDATE claim_application
+        SET status = 'APPROVED', review_remark = #{reviewRemark}, reviewed_at = #{now}, updated_at = #{now}
+        WHERE id = #{id} AND publisher_id = #{publisherId} AND status = 'PENDING'
+    </update>
+
+    <update id="reject">
+        UPDATE claim_application
+        SET status = 'REJECTED', review_remark = #{reviewRemark}, reviewed_at = #{now}, updated_at = #{now}
+        WHERE id = #{id} AND publisher_id = #{publisherId} AND status = 'PENDING'
+    </update>
+
+    <update id="rejectPendingByPost">
+        UPDATE claim_application
+        SET status = 'REJECTED', review_remark = #{reviewRemark}, reviewed_at = #{now}, updated_at = #{now}
+        WHERE post_id = #{postId} AND status = 'PENDING' AND id &lt;&gt; #{excludeId}
+    </update>
+
+    <update id="cancel">
+        UPDATE claim_application
+        SET status = 'CANCELLED', review_remark = #{reason}, cancelled_at = #{now}, updated_at = #{now}
+        WHERE id = #{id} AND claimant_id = #{claimantId} AND status IN ('PENDING', 'APPROVED')
+    </update>
+
+    <update id="complete">
+        UPDATE claim_application
+        SET status = 'COMPLETED', handover_remark = #{handoverRemark}, handover_time = #{now}, updated_at = #{now}
+        WHERE id = #{id} AND publisher_id = #{publisherId} AND status = 'APPROVED'
+    </update>
+
+    <update id="cancelApprovedByPost">
+        UPDATE claim_application
+        SET status = 'CANCELLED', review_remark = #{reason}, cancelled_at = #{now}, updated_at = #{now}
+        WHERE post_id = #{postId} AND status = 'APPROVED'
+    </update>
+
+</mapper>

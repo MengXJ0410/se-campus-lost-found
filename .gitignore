@@ -26,4 +26,5 @@ Thumbs.db
 
 # ---- 测试与运行产物 ----
 backend/logs/
+backend/uploads/
 *.pid

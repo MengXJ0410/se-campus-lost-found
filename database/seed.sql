@@ -1,12 +1,10 @@
 -- ============================================================
--- 车票预订系统 模拟业务数据脚本（MySQL 8.0）
--- 依赖 schema.sql，执行后会产生可随当前日期滚动的发车计划
--- 演示账号：
---   管理员  admin    / Admin@123
---   普通用户 demo    / User@123  （另有 alice、bob、charlie，密码均为 User@123）
+-- 青禾失物招领 · 校园失物招领系统 模拟业务数据脚本（MySQL 8.0）
+-- 依赖 schema.sql；发帖/认领时间相对执行时刻生成，便于看板展示近 7 天趋势
+-- 演示账号：管理员 admin / Admin@123；普通用户 demo、alice、bob、charlie / User@123
 -- ============================================================
 
-USE se_train_ticket;
+USE campus_lost_found;
 
 SET NAMES utf8mb4;
 
@@ -14,308 +12,132 @@ SET NAMES utf8mb4;
 -- 1. 用户数据（BCrypt 加密）
 -- ------------------------------------------------------------
 INSERT INTO sys_user (id, username, password, real_name, phone, email, role, status, created_at, updated_at) VALUES
-(1, 'admin',   '$2b$10$ht7lT1PdVVuqpbOogGR1xucgJZ5WW34/0QL964qAKpdJfxj98lgBu', '系统管理员', '13800000000', 'admin@trainticket.local', 'ADMIN', 1, DATE_SUB(NOW(), INTERVAL 30 DAY), DATE_SUB(NOW(), INTERVAL 30 DAY)),
-(2, 'demo',    '$2b$10$K6doZG58pySmRErcRbTyge5BsYrU0yKGZaTwVg0kWCdak/3q1i3rq', '张小明',     '13812345678', 'demo@example.com',       'USER',  1, DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 20 DAY)),
-(3, 'alice',   '$2b$10$K6doZG58pySmRErcRbTyge5BsYrU0yKGZaTwVg0kWCdak/3q1i3rq', '李思琪',     '13923456789', 'alice@example.com',      'USER',  1, DATE_SUB(NOW(), INTERVAL 18 DAY), DATE_SUB(NOW(), INTERVAL 18 DAY)),
-(4, 'bob',     '$2b$10$K6doZG58pySmRErcRbTyge5BsYrU0yKGZaTwVg0kWCdak/3q1i3rq', '王浩然',     '13734567890', 'bob@example.com',        'USER',  1, DATE_SUB(NOW(), INTERVAL 12 DAY), DATE_SUB(NOW(), INTERVAL 12 DAY)),
-(5, 'charlie', '$2b$10$K6doZG58pySmRErcRbTyge5BsYrU0yKGZaTwVg0kWCdak/3q1i3rq', '陈雨桐',     '13645678901', 'charlie@example.com',    'USER',  1, DATE_SUB(NOW(), INTERVAL 9 DAY),  DATE_SUB(NOW(), INTERVAL 9 DAY));
+(1, 'admin',   '$2b$10$ht7lT1PdVVuqpbOogGR1xucgJZ5WW34/0QL964qAKpdJfxj98lgBu', '系统管理员', '13800000000', 'admin@qinghe.local',   'ADMIN', 1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(2, 'demo',    '$2b$10$K6doZG58pySmRErcRbTyge5BsYrU0yKGZaTwVg0kWCdak/3q1i3rq', '张小明',     '13812345678', 'demo@example.com',    'USER',  1, DATE_SUB(NOW(), INTERVAL 40 DAY), DATE_SUB(NOW(), INTERVAL 40 DAY)),
+(3, 'alice',   '$2b$10$K6doZG58pySmRErcRbTyge5BsYrU0yKGZaTwVg0kWCdak/3q1i3rq', '李思琪',     '13923456789', 'alice@example.com',   'USER',  1, DATE_SUB(NOW(), INTERVAL 35 DAY), DATE_SUB(NOW(), INTERVAL 35 DAY)),
+(4, 'bob',     '$2b$10$K6doZG58pySmRErcRbTyge5BsYrU0yKGZaTwVg0kWCdak/3q1i3rq', '王浩然',     '13734567890', 'bob@example.com',     'USER',  1, DATE_SUB(NOW(), INTERVAL 30 DAY), DATE_SUB(NOW(), INTERVAL 30 DAY)),
+(5, 'charlie', '$2b$10$K6doZG58pySmRErcRbTyge5BsYrU0yKGZaTwVg0kWCdak/3q1i3rq', '陈雨桐',     '13645678901', 'charlie@example.com', 'USER',  1, DATE_SUB(NOW(), INTERVAL 25 DAY), DATE_SUB(NOW(), INTERVAL 25 DAY));
 
 -- ------------------------------------------------------------
--- 2. 车站数据
+-- 2. 物品分类
 -- ------------------------------------------------------------
-INSERT INTO station (id, code, name, city, province, status) VALUES
-(1,  'BJN', '北京南', '北京', '北京市', 1),
-(2,  'SHH', '上海虹桥', '上海', '上海市', 1),
-(3,  'HZH', '杭州东', '杭州', '浙江省', 1),
-(4,  'NJN', '南京南', '南京', '江苏省', 1),
-(5,  'GZN', '广州南', '广州', '广东省', 1),
-(6,  'SZN', '深圳北', '深圳', '广东省', 1),
-(7,  'CDD', '成都东', '成都', '四川省', 1),
-(8,  'WUH', '武汉', '武汉', '湖北省', 1),
-(9,  'XAB', '西安北', '西安', '陕西省', 1),
-(10, 'CSN', '长沙南', '长沙', '湖南省', 1),
-(11, 'SZH', '苏州', '苏州', '江苏省', 1),
-(12, 'TJN', '天津南', '天津', '天津市', 1),
-(13, 'HFN', '合肥南', '合肥', '安徽省', 1),
-(14, 'NBP', '宁波', '宁波', '浙江省', 1),
-(15, 'XMB', '厦门北', '厦门', '福建省', 1);
+INSERT INTO category (id, name, sort_order, status, created_at, updated_at) VALUES
+(1, '证件卡片', 1, 1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(2, '电子产品', 2, 1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(3, '书籍资料', 3, 1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(4, '钥匙锁具', 4, 1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(5, '雨伞水杯', 5, 1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(6, '衣物配饰', 6, 1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(7, '其他物品', 7, 1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY));
 
 -- ------------------------------------------------------------
--- 3. 列车数据
+-- 3. 校园地点
 -- ------------------------------------------------------------
-INSERT INTO train (id, train_no, train_type, start_station_id, end_station_id, depart_time, arrive_time, arrive_day_offset, duration_minutes, status) VALUES
-(1,  'G101',  'HIGH_SPEED', 1,  2,  '07:00:00', '11:28:00', 0, 268, 1),
-(2,  'G103',  'HIGH_SPEED', 1,  2,  '09:00:00', '13:28:00', 0, 268, 1),
-(3,  'G7301', 'HIGH_SPEED', 2,  3,  '08:10:00', '09:05:00', 0, 55,  1),
-(4,  'G7501', 'HIGH_SPEED', 2,  4,  '10:00:00', '11:15:00', 0, 75,  1),
-(5,  'G1001', 'HIGH_SPEED', 8,  5,  '08:30:00', '12:30:00', 0, 240, 1),
-(6,  'G8501', 'HIGH_SPEED', 7,  9,  '09:20:00', '12:35:00', 0, 195, 1),
-(7,  'G6001', 'HIGH_SPEED', 5,  6,  '07:40:00', '08:12:00', 0, 32,  1),
-(8,  'D3125', 'BULLET',     4,  3,  '14:00:00', '15:25:00', 0, 85,  1),
-(9,  'D2281', 'BULLET',     2,  15, '07:30:00', '13:45:00', 0, 375, 1),
-(10, 'C7601', 'INTERCITY',  3,  14, '09:10:00', '10:05:00', 0, 55,  1),
-(11, 'Z21',   'DIRECT',     1,  9,  '19:30:00', '07:45:00', 1, 735, 1),
-(12, 'K105',  'FAST',       1,  13, '22:10:00', '09:20:00', 1, 670, 1),
-(13, 'T109',  'EXPRESS',    12, 2,  '16:20:00', '07:10:00', 1, 890, 1),
-(14, 'G7503', 'HIGH_SPEED', 11, 3,  '15:20:00', '16:40:00', 0, 80,  1),
-(15, 'D3055', 'BULLET',     13, 8,  '11:25:00', '13:45:00', 0, 140, 1),
-(16, 'G7011', 'HIGH_SPEED', 10, 5,  '13:00:00', '15:40:00', 0, 160, 1);
+INSERT INTO campus_location (id, name, area, sort_order, status, created_at, updated_at) VALUES
+(1,  '图书馆',       '教学区',     1,  1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(2,  '第一教学楼',   '教学区',     2,  1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(3,  '第二教学楼',   '教学区',     3,  1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(4,  '第一食堂',     '生活区',     4,  1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(5,  '第二食堂',     '生活区',     5,  1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(6,  '东区宿舍',     '生活区',     6,  1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(7,  '西区宿舍',     '生活区',     7,  1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(8,  '体育馆',       '运动区',     8,  1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(9,  '操场',         '运动区',     9,  1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(10, '校园快递驿站', '公共服务区', 10, 1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY));
 
 -- ------------------------------------------------------------
--- 4. 列车席别模板
+-- 4. 失物/招领信息
 -- ------------------------------------------------------------
-INSERT INTO train_seat (train_id, seat_type, price, default_stock) VALUES
-(1,  'BUSINESS_CLASS', 1748.50, 20), (1,  'FIRST_CLASS', 933.00, 60),  (1,  'SECOND_CLASS', 553.00, 420),
-(2,  'BUSINESS_CLASS', 1748.50, 16), (2,  'FIRST_CLASS', 933.00, 48),  (2,  'SECOND_CLASS', 553.00, 380),
-(3,  'BUSINESS_CLASS', 219.50, 12),  (3,  'FIRST_CLASS', 117.50, 32),  (3,  'SECOND_CLASS', 73.00, 260),
-(4,  'BUSINESS_CLASS', 328.50, 12),  (4,  'FIRST_CLASS', 175.00, 36),  (4,  'SECOND_CLASS', 109.50, 280),
-(5,  'BUSINESS_CLASS', 1198.50, 18), (5,  'FIRST_CLASS', 640.00, 50),  (5,  'SECOND_CLASS', 400.00, 360),
-(6,  'BUSINESS_CLASS', 948.00, 15),  (6,  'FIRST_CLASS', 506.00, 40),  (6,  'SECOND_CLASS', 316.00, 300),
-(7,  'BUSINESS_CLASS', 199.50, 10),  (7,  'FIRST_CLASS', 99.50, 30),   (7,  'SECOND_CLASS', 74.50, 260),
-(8,  'FIRST_CLASS', 148.00, 24),     (8,  'SECOND_CLASS', 92.00, 180),
-(9,  'FIRST_CLASS', 421.00, 30),     (9,  'SECOND_CLASS', 263.00, 260),
-(10, 'FIRST_CLASS', 85.00, 24),      (10, 'SECOND_CLASS', 52.00, 160),
-(11, 'SOFT_SLEEPER', 520.00, 24),    (11, 'HARD_SLEEPER', 330.00, 66),  (11, 'HARD_SEAT', 180.00, 200),
-(12, 'HARD_SLEEPER', 240.00, 60),    (12, 'HARD_SEAT', 120.00, 180),
-(13, 'SOFT_SLEEPER', 480.00, 20),    (13, 'HARD_SLEEPER', 300.00, 54),  (13, 'HARD_SEAT', 160.00, 160),
-(14, 'BUSINESS_CLASS', 180.00, 8),   (14, 'FIRST_CLASS', 96.00, 24),    (14, 'SECOND_CLASS', 60.00, 180),
-(15, 'FIRST_CLASS', 210.50, 20),     (15, 'SECOND_CLASS', 132.00, 160),
-(16, 'BUSINESS_CLASS', 760.00, 12),  (16, 'FIRST_CLASS', 420.00, 36),   (16, 'SECOND_CLASS', 260.00, 280);
+INSERT INTO item_post (id, post_type, title, description, category_id, location_id, place_detail, event_time, publisher_id, cover_image, status, audit_remark, view_count, created_at, updated_at) VALUES
+(1, 'FOUND', '捡到一把黑色雨伞，伞柄有校徽挂件',
+ '今天上午在图书馆三楼东侧自习区捡到一把黑色长柄雨伞，伞柄上挂着一个蓝色校徽挂件，伞面收拢处有一小段白色绑带。请失主描述挂件细节后提交认领申请。',
+ 5, 1, '图书馆三楼东侧自习区', DATE_SUB(NOW(), INTERVAL 2 HOUR), 2, '/seed/umbrella.svg', 'PUBLISHED', NULL, 36, DATE_SUB(NOW(), INTERVAL 2 HOUR), DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+(2, 'LOST', '丢失学生卡一张，姓名王浩然',
+ '昨天傍晚在第一食堂二楼窗口附近丢失学生卡一张，卡面姓名王浩然，学号尾号 0417，卡套为透明磨砂款。如有人拾到请联系我，非常感谢！',
+ 1, 4, '第一食堂二楼窗口附近', DATE_SUB(NOW(), INTERVAL 1 DAY), 4, '/seed/card.svg', 'PUBLISHED', NULL, 52, DATE_SUB(NOW(), INTERVAL 22 HOUR), DATE_SUB(NOW(), INTERVAL 22 HOUR)),
+(3, 'FOUND', '捡到白色 AirPods 耳机盒（含右耳）',
+ '今天下午在体育馆羽毛球馆入口处的休息凳上捡到白色 AirPods 耳机盒，盒内只有右耳耳机，充电盒背面有一道浅浅的划痕。已交到体育馆前台值班室代管，也可在此提交认领申请。',
+ 2, 8, '体育馆羽毛球馆入口', DATE_SUB(NOW(), INTERVAL 3 HOUR), 5, '/seed/earbuds.svg', 'PUBLISHED', NULL, 28, DATE_SUB(NOW(), INTERVAL 3 HOUR), DATE_SUB(NOW(), INTERVAL 3 HOUR)),
+(4, 'LOST', '丢失蓝色保温杯，贴有小熊贴纸',
+ '今天中午在第一教学楼 305 教室上课时落下蓝色保温杯一个，杯身贴着一只棕色小熊贴纸，杯盖为白色，杯底有一圈轻微掉漆。可能被同学误拿或交到教学楼值班室。',
+ 5, 2, '第一教学楼 305 教室', DATE_SUB(NOW(), INTERVAL 5 HOUR), 2, '/seed/bottle.svg', 'PUBLISHED', NULL, 41, DATE_SUB(NOW(), INTERVAL 5 HOUR), DATE_SUB(NOW(), INTERVAL 5 HOUR)),
+(5, 'FOUND', '捡到《线性代数》课本，内有笔记',
+ '昨天下午在第二教学楼 108 教室最后一排捡到《线性代数》教材一本，封面写有“信息工程学院”字样，书内夹着一张写满公式的便签和几页课堂笔记。',
+ 3, 3, '第二教学楼 108 教室', DATE_SUB(NOW(), INTERVAL 1 DAY), 3, '/seed/book.svg', 'PUBLISHED', NULL, 19, DATE_SUB(NOW(), INTERVAL 20 HOUR), DATE_SUB(NOW(), INTERVAL 20 HOUR)),
+(6, 'LOST', '丢失一串钥匙，有蓝色门禁卡套',
+ '两天前晚上在东区 3 号宿舍楼门口丢失一串钥匙，共三把，挂着一个蓝色门禁卡套和一只小黄鸭挂件，其中一把是自行车钥匙。若有好心同学拾到，请提交认领或联系我。',
+ 4, 6, '东区 3 号宿舍楼门口', DATE_SUB(NOW(), INTERVAL 2 DAY), 4, '/seed/keys.svg', 'PUBLISHED', NULL, 44, DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(7, 'FOUND', '捡到黑色无线鼠标一个',
+ '四天前在图书馆四楼电子阅览室 27 号机位捡到黑色无线鼠标一个，鼠标底部贴着一小块绿色标签，接收器收纳在电池仓内。一直放在阅览室管理台，请失主尽快认领。',
+ 2, 1, '图书馆四楼电子阅览室', DATE_SUB(NOW(), INTERVAL 4 DAY), 2, '/seed/mouse.svg', 'PUBLISHED', NULL, 23, DATE_SUB(NOW(), INTERVAL 4 DAY), DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(8, 'LOST', '丢失粉色棒球帽，帽檐有字母刺绣',
+ '三天前傍晚在操场东侧看台看球时落下粉色棒球帽一顶，帽檐上有白色字母刺绣，帽子内侧写有我的名字缩写。当晚回去找时已经不见了。',
+ 6, 9, '操场东侧看台', DATE_SUB(NOW(), INTERVAL 3 DAY), 3, '/seed/cap.svg', 'PUBLISHED', NULL, 17, DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(9, 'FOUND', '捡到学生证，姓名李思琪',
+ '今天中午在第二食堂一楼收餐处捡到学生证一本，姓名李思琪，学院为信息工程学院。学生证暂时由第二食堂一楼服务台保管，请本人携带身份证件前往领取，也可先提交认领申请。',
+ 1, 5, '第二食堂一楼收餐处', DATE_SUB(NOW(), INTERVAL 6 HOUR), 2, '/seed/studentcard.svg', 'PUBLISHED', NULL, 31, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR)),
+(10, 'LOST', '丢失黑色双肩包，内有考研资料',
+ '两天前中午在第一教学楼一楼大厅丢失黑色双肩包一个，包内有考研英语真题、笔记本和一把折叠伞，包侧网兜放着一瓶矿泉水。目前已有同学联系并提供线索，正在交接中。',
+ 7, 2, '第一教学楼一楼大厅', DATE_SUB(NOW(), INTERVAL 2 DAY), 5, '/seed/backpack.svg', 'RESERVED', NULL, 63, DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 20 HOUR)),
+(11, 'LOST', '丢失银色 U 盘 64G，挂有红色挂绳',
+ '六天前在图书馆二楼借阅台办理借书时丢失银色 U 盘一个，容量 64G，U 盘上挂着红色挂绳，里面存有课程设计资料，对我非常重要。目前已顺利找回，感谢拾到的同学！',
+ 2, 1, '图书馆二楼借阅台', DATE_SUB(NOW(), INTERVAL 6 DAY), 2, '/seed/usb.svg', 'COMPLETED', NULL, 48, DATE_SUB(NOW(), INTERVAL 6 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(12, 'FOUND', '捡到一串钥匙（三把，含自行车钥匙）',
+ '五天前在体育馆更衣室门口捡到钥匙一串，共三把，其中一把是自行车钥匙，钥匙扣为透明圆形款。已与失主核对信息并完成交接。',
+ 4, 8, '体育馆更衣室门口', DATE_SUB(NOW(), INTERVAL 5 DAY), 3, '/seed/keys.svg', 'COMPLETED', NULL, 39, DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(NOW(), INTERVAL 30 HOUR)),
+(13, 'LOST', '丢失黑色钱包，内有少量现金和校园卡',
+ '今天中午在第一食堂一楼靠窗餐桌遗失黑色短款钱包一个，内有少量现金、校园卡和一张银行卡，钱包内侧有姓名缩写。拾到者请联系我，必有感谢。',
+ 7, 4, '第一食堂一楼靠窗餐桌', DATE_SUB(NOW(), INTERVAL 1 HOUR), 2, '/seed/wallet.svg', 'PENDING_REVIEW', NULL, 0, DATE_SUB(NOW(), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 30 MINUTE)),
+(14, 'FOUND', '捡到一个物品',
+ '捡到一个物品，失主速联系。',
+ 7, 7, '西区宿舍附近', DATE_SUB(NOW(), INTERVAL 3 DAY), 4, '/seed/misc.svg', 'REJECTED', '信息描述过于简略，请补充物品特征、拾获时间与具体地点后重新提交', 4, DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(15, 'LOST', '丢失一张旧校园公交卡',
+ '四天前在校园快递驿站取件时丢失旧校园公交卡一张，卡面贴有透明保护膜。已在驿站附近找过但没有找到，如有人看到请告知，谢谢。',
+ 1, 10, '校园快递驿站取件区', DATE_SUB(NOW(), INTERVAL 4 DAY), 4, '/seed/card.svg', 'OFF_SHELF', NULL, 6, DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(16, 'FOUND', '捡到一只白色充电宝，带 Type-C 数据线',
+ '今天上午在第一食堂一楼充电插座旁捡到白色充电宝一个，容量 10000mAh，侧面贴有一张蓝色卡通贴纸，旁边还连着一根白色 Type-C 数据线。请失主描述贴纸图案后认领。',
+ 2, 4, '第一食堂一楼充电插座旁', DATE_SUB(NOW(), INTERVAL 4 HOUR), 5, '/seed/powerbank.svg', 'PUBLISHED', NULL, 15, DATE_SUB(NOW(), INTERVAL 3 HOUR), DATE_SUB(NOW(), INTERVAL 3 HOUR));
 
--- ------------------------------------------------------------
--- 5. 发车计划：每趟列车生成从今天起连续 14 天的计划
--- ------------------------------------------------------------
-INSERT INTO train_schedule (train_id, train_no, train_type, start_station_id, end_station_id, depart_datetime, arrive_datetime, status)
-WITH RECURSIVE days (n) AS (
-    SELECT 0
-    UNION ALL
-    SELECT n + 1 FROM days WHERE n < 13
-)
-SELECT
-    t.id,
-    t.train_no,
-    t.train_type,
-    t.start_station_id,
-    t.end_station_id,
-    TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL d.n DAY), t.depart_time),
-    TIMESTAMP(DATE_ADD(DATE_ADD(CURDATE(), INTERVAL d.n DAY), INTERVAL t.arrive_day_offset DAY), t.arrive_time),
-    'OPEN'
-FROM train t
-CROSS JOIN days d
-ORDER BY t.id, d.n;
-
--- ------------------------------------------------------------
--- 6. 每个发车计划按列车席别模板生成价格与库存
--- ------------------------------------------------------------
-INSERT INTO ticket_inventory (schedule_id, seat_type, price, total_stock, available_stock)
-SELECT s.id, ts.seat_type, ts.price, ts.default_stock, ts.default_stock
-FROM train_schedule s
-JOIN train_seat ts ON ts.train_id = s.train_id
-ORDER BY s.id, ts.id;
-
--- ------------------------------------------------------------
--- 7. 示例订单（覆盖待支付、已支付、已取消、已退票状态）
--- ------------------------------------------------------------
--- 01 demo：G101 二等座，已支付
-INSERT INTO ticket_order (order_no, user_id, schedule_id, inventory_id, seat_type, unit_price, quantity, total_amount, contact_phone, status, payment_method, pay_deadline, pay_time, created_at, updated_at)
-SELECT 'TTSEED00000001', u.id, s.id, i.id, i.seat_type, i.price, 1, i.price, u.phone, 'PAID', 'ALIPAY',
-       DATE_ADD(DATE_SUB(NOW(), INTERVAL 1 DAY), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 1 DAY),
-       DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY)
-FROM sys_user u
-JOIN train t ON t.train_no = 'G101'
-JOIN train_schedule s ON s.train_id = t.id AND DATE(s.depart_datetime) = DATE_ADD(CURDATE(), INTERVAL 1 DAY)
-JOIN ticket_inventory i ON i.schedule_id = s.id AND i.seat_type = 'SECOND_CLASS'
-WHERE u.username = 'demo';
-
--- 02 demo：G7301 一等座 2 张，已支付
-INSERT INTO ticket_order (order_no, user_id, schedule_id, inventory_id, seat_type, unit_price, quantity, total_amount, contact_phone, status, payment_method, pay_deadline, pay_time, created_at, updated_at)
-SELECT 'TTSEED00000002', u.id, s.id, i.id, i.seat_type, i.price, 2, i.price * 2, u.phone, 'PAID', 'WECHAT',
-       DATE_ADD(DATE_SUB(NOW(), INTERVAL 2 DAY), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 2 DAY),
-       DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY)
-FROM sys_user u
-JOIN train t ON t.train_no = 'G7301'
-JOIN train_schedule s ON s.train_id = t.id AND DATE(s.depart_datetime) = DATE_ADD(CURDATE(), INTERVAL 2 DAY)
-JOIN ticket_inventory i ON i.schedule_id = s.id AND i.seat_type = 'FIRST_CLASS'
-WHERE u.username = 'demo';
-
--- 03 alice：D2281 二等座，已支付
-INSERT INTO ticket_order (order_no, user_id, schedule_id, inventory_id, seat_type, unit_price, quantity, total_amount, contact_phone, status, payment_method, pay_deadline, pay_time, created_at, updated_at)
-SELECT 'TTSEED00000003', u.id, s.id, i.id, i.seat_type, i.price, 1, i.price, u.phone, 'PAID', 'BANK_CARD',
-       DATE_ADD(DATE_SUB(NOW(), INTERVAL 3 DAY), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 3 DAY),
-       DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 3 DAY)
-FROM sys_user u
-JOIN train t ON t.train_no = 'D2281'
-JOIN train_schedule s ON s.train_id = t.id AND DATE(s.depart_datetime) = DATE_ADD(CURDATE(), INTERVAL 2 DAY)
-JOIN ticket_inventory i ON i.schedule_id = s.id AND i.seat_type = 'SECOND_CLASS'
-WHERE u.username = 'alice';
-
--- 04 alice：C7601 二等座，已退票（手续费 5%）
-INSERT INTO ticket_order (order_no, user_id, schedule_id, inventory_id, seat_type, unit_price, quantity, total_amount, contact_phone, status, payment_method, pay_deadline, pay_time, refund_time, refund_amount, refund_fee, created_at, updated_at)
-SELECT 'TTSEED00000004', u.id, s.id, i.id, i.seat_type, i.price, 1, i.price, u.phone, 'REFUNDED', 'ALIPAY',
-       DATE_ADD(DATE_SUB(NOW(), INTERVAL 4 DAY), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 4 DAY),
-       DATE_SUB(NOW(), INTERVAL 1 DAY), i.price - ROUND(i.price * 0.05, 2), ROUND(i.price * 0.05, 2),
-       DATE_SUB(NOW(), INTERVAL 4 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY)
-FROM sys_user u
-JOIN train t ON t.train_no = 'C7601'
-JOIN train_schedule s ON s.train_id = t.id AND DATE(s.depart_datetime) = DATE_ADD(CURDATE(), INTERVAL 3 DAY)
-JOIN ticket_inventory i ON i.schedule_id = s.id AND i.seat_type = 'SECOND_CLASS'
-WHERE u.username = 'alice';
-
--- 05 bob：G6001 二等座，待支付（尚未扣减库存，稍后统一扣减）
-INSERT INTO ticket_order (order_no, user_id, schedule_id, inventory_id, seat_type, unit_price, quantity, total_amount, contact_phone, status, pay_deadline, created_at, updated_at)
-SELECT 'TTSEED00000005', u.id, s.id, i.id, i.seat_type, i.price, 1, i.price, u.phone, 'PENDING_PAYMENT',
-       DATE_ADD(NOW(), INTERVAL 25 MINUTE), DATE_SUB(NOW(), INTERVAL 5 MINUTE), DATE_SUB(NOW(), INTERVAL 5 MINUTE)
-FROM sys_user u
-JOIN train t ON t.train_no = 'G6001'
-JOIN train_schedule s ON s.train_id = t.id AND DATE(s.depart_datetime) = DATE_ADD(CURDATE(), INTERVAL 1 DAY)
-JOIN ticket_inventory i ON i.schedule_id = s.id AND i.seat_type = 'SECOND_CLASS'
-WHERE u.username = 'bob';
-
--- 06 bob：Z21 硬卧，已取消
-INSERT INTO ticket_order (order_no, user_id, schedule_id, inventory_id, seat_type, unit_price, quantity, total_amount, contact_phone, status, pay_deadline, cancel_time, created_at, updated_at)
-SELECT 'TTSEED00000006', u.id, s.id, i.id, i.seat_type, i.price, 1, i.price, u.phone, 'CANCELLED',
-       DATE_ADD(DATE_SUB(NOW(), INTERVAL 1 DAY), INTERVAL 30 MINUTE), DATE_ADD(DATE_SUB(NOW(), INTERVAL 1 DAY), INTERVAL 10 MINUTE),
-       DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_ADD(DATE_SUB(NOW(), INTERVAL 1 DAY), INTERVAL 10 MINUTE)
-FROM sys_user u
-JOIN train t ON t.train_no = 'Z21'
-JOIN train_schedule s ON s.train_id = t.id AND DATE(s.depart_datetime) = DATE_ADD(CURDATE(), INTERVAL 4 DAY)
-JOIN ticket_inventory i ON i.schedule_id = s.id AND i.seat_type = 'HARD_SLEEPER'
-WHERE u.username = 'bob';
-
--- 07 charlie：G1001 二等座 2 张，已支付
-INSERT INTO ticket_order (order_no, user_id, schedule_id, inventory_id, seat_type, unit_price, quantity, total_amount, contact_phone, status, payment_method, pay_deadline, pay_time, created_at, updated_at)
-SELECT 'TTSEED00000007', u.id, s.id, i.id, i.seat_type, i.price, 2, i.price * 2, u.phone, 'PAID', 'WECHAT',
-       DATE_ADD(DATE_SUB(NOW(), INTERVAL 3 DAY), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 3 DAY),
-       DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 3 DAY)
-FROM sys_user u
-JOIN train t ON t.train_no = 'G1001'
-JOIN train_schedule s ON s.train_id = t.id AND DATE(s.depart_datetime) = DATE_ADD(CURDATE(), INTERVAL 1 DAY)
-JOIN ticket_inventory i ON i.schedule_id = s.id AND i.seat_type = 'SECOND_CLASS'
-WHERE u.username = 'charlie';
-
--- 08 charlie：G8501 一等座，已支付
-INSERT INTO ticket_order (order_no, user_id, schedule_id, inventory_id, seat_type, unit_price, quantity, total_amount, contact_phone, status, payment_method, pay_deadline, pay_time, created_at, updated_at)
-SELECT 'TTSEED00000008', u.id, s.id, i.id, i.seat_type, i.price, 1, i.price, u.phone, 'PAID', 'ALIPAY',
-       DATE_ADD(DATE_SUB(NOW(), INTERVAL 5 DAY), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 5 DAY),
-       DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(NOW(), INTERVAL 5 DAY)
-FROM sys_user u
-JOIN train t ON t.train_no = 'G8501'
-JOIN train_schedule s ON s.train_id = t.id AND DATE(s.depart_datetime) = DATE_ADD(CURDATE(), INTERVAL 3 DAY)
-JOIN ticket_inventory i ON i.schedule_id = s.id AND i.seat_type = 'FIRST_CLASS'
-WHERE u.username = 'charlie';
-
--- 09 demo：G7501 二等座，已退票（手续费 5%）
-INSERT INTO ticket_order (order_no, user_id, schedule_id, inventory_id, seat_type, unit_price, quantity, total_amount, contact_phone, status, payment_method, pay_deadline, pay_time, refund_time, refund_amount, refund_fee, created_at, updated_at)
-SELECT 'TTSEED00000009', u.id, s.id, i.id, i.seat_type, i.price, 1, i.price, u.phone, 'REFUNDED', 'WECHAT',
-       DATE_ADD(DATE_SUB(NOW(), INTERVAL 6 DAY), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 6 DAY),
-       DATE_SUB(NOW(), INTERVAL 2 DAY), i.price - ROUND(i.price * 0.05, 2), ROUND(i.price * 0.05, 2),
-       DATE_SUB(NOW(), INTERVAL 6 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY)
-FROM sys_user u
-JOIN train t ON t.train_no = 'G7501'
-JOIN train_schedule s ON s.train_id = t.id AND DATE(s.depart_datetime) = DATE_ADD(CURDATE(), INTERVAL 5 DAY)
-JOIN ticket_inventory i ON i.schedule_id = s.id AND i.seat_type = 'SECOND_CLASS'
-WHERE u.username = 'demo';
-
--- 10 alice：G7011 商务座，已支付
-INSERT INTO ticket_order (order_no, user_id, schedule_id, inventory_id, seat_type, unit_price, quantity, total_amount, contact_phone, status, payment_method, pay_deadline, pay_time, created_at, updated_at)
-SELECT 'TTSEED00000010', u.id, s.id, i.id, i.seat_type, i.price, 1, i.price, u.phone, 'PAID', 'BANK_CARD',
-       DATE_ADD(DATE_SUB(NOW(), INTERVAL 12 HOUR), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 12 HOUR),
-       DATE_SUB(NOW(), INTERVAL 12 HOUR), DATE_SUB(NOW(), INTERVAL 12 HOUR)
-FROM sys_user u
-JOIN train t ON t.train_no = 'G7011'
-JOIN train_schedule s ON s.train_id = t.id AND DATE(s.depart_datetime) = DATE_ADD(CURDATE(), INTERVAL 2 DAY)
-JOIN ticket_inventory i ON i.schedule_id = s.id AND i.seat_type = 'BUSINESS_CLASS'
-WHERE u.username = 'alice';
-
--- 11 bob：D3125 一等座，已支付
-INSERT INTO ticket_order (order_no, user_id, schedule_id, inventory_id, seat_type, unit_price, quantity, total_amount, contact_phone, status, payment_method, pay_deadline, pay_time, created_at, updated_at)
-SELECT 'TTSEED00000011', u.id, s.id, i.id, i.seat_type, i.price, 1, i.price, u.phone, 'PAID', 'ALIPAY',
-       DATE_ADD(DATE_SUB(NOW(), INTERVAL 6 DAY), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 6 DAY),
-       DATE_SUB(NOW(), INTERVAL 6 DAY), DATE_SUB(NOW(), INTERVAL 6 DAY)
-FROM sys_user u
-JOIN train t ON t.train_no = 'D3125'
-JOIN train_schedule s ON s.train_id = t.id AND DATE(s.depart_datetime) = DATE_ADD(CURDATE(), INTERVAL 6 DAY)
-JOIN ticket_inventory i ON i.schedule_id = s.id AND i.seat_type = 'FIRST_CLASS'
-WHERE u.username = 'bob';
-
--- 12 charlie：T109 硬卧，已退票（手续费 5%）
-INSERT INTO ticket_order (order_no, user_id, schedule_id, inventory_id, seat_type, unit_price, quantity, total_amount, contact_phone, status, payment_method, pay_deadline, pay_time, refund_time, refund_amount, refund_fee, created_at, updated_at)
-SELECT 'TTSEED00000012', u.id, s.id, i.id, i.seat_type, i.price, 1, i.price, u.phone, 'REFUNDED', 'ALIPAY',
-       DATE_ADD(DATE_SUB(NOW(), INTERVAL 7 DAY), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 7 DAY),
-       DATE_SUB(NOW(), INTERVAL 2 DAY), i.price - ROUND(i.price * 0.05, 2), ROUND(i.price * 0.05, 2),
-       DATE_SUB(NOW(), INTERVAL 7 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY)
-FROM sys_user u
-JOIN train t ON t.train_no = 'T109'
-JOIN train_schedule s ON s.train_id = t.id AND DATE(s.depart_datetime) = DATE_ADD(CURDATE(), INTERVAL 4 DAY)
-JOIN ticket_inventory i ON i.schedule_id = s.id AND i.seat_type = 'HARD_SLEEPER'
-WHERE u.username = 'charlie';
+-- 信息图片（种子数据每条信息配置一张本地 SVG 封面图）
+INSERT INTO item_image (post_id, image_url, sort_order, created_at) VALUES
+(1, '/seed/umbrella.svg', 0, DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+(2, '/seed/card.svg', 0, DATE_SUB(NOW(), INTERVAL 22 HOUR)),
+(3, '/seed/earbuds.svg', 0, DATE_SUB(NOW(), INTERVAL 3 HOUR)),
+(4, '/seed/bottle.svg', 0, DATE_SUB(NOW(), INTERVAL 5 HOUR)),
+(5, '/seed/book.svg', 0, DATE_SUB(NOW(), INTERVAL 20 HOUR)),
+(6, '/seed/keys.svg', 0, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(7, '/seed/mouse.svg', 0, DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(8, '/seed/cap.svg', 0, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(9, '/seed/studentcard.svg', 0, DATE_SUB(NOW(), INTERVAL 6 HOUR)),
+(10, '/seed/backpack.svg', 0, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(11, '/seed/usb.svg', 0, DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(12, '/seed/keys.svg', 0, DATE_SUB(NOW(), INTERVAL 5 DAY)),
+(13, '/seed/wallet.svg', 0, DATE_SUB(NOW(), INTERVAL 30 MINUTE)),
+(14, '/seed/misc.svg', 0, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(15, '/seed/card.svg', 0, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(16, '/seed/powerbank.svg', 0, DATE_SUB(NOW(), INTERVAL 3 HOUR));
 
 -- ------------------------------------------------------------
--- 8. 示例订单乘车人
+-- 5. 认领申请（覆盖待审核、已通过、待交接/已完成、驳回、撤销）
 -- ------------------------------------------------------------
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '张小明', '330102199005061234', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000001';
-
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '张小明', '330102199005061234', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000002';
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '李思琪', '330102199203124567', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000002';
-
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '李思琪', '330102199203124567', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000003';
-
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '李思琪', '330102199203124567', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000004';
-
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '王浩然', '440305199811203456', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000005';
-
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '王浩然', '440305199811203456', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000006';
-
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '陈雨桐', '420106199507182345', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000007';
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '陈雨泽', '420106200001012345', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000007';
-
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '陈雨桐', '420106199507182345', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000008';
-
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '张小明', '330102199005061234', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000009';
-
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '李思琪', '330102199203124567', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000010';
-
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '王浩然', '440305199811203456', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000011';
-
-INSERT INTO order_passenger (order_id, passenger_name, id_card, created_at)
-SELECT o.id, '陈雨桐', '420106199507182345', o.created_at FROM ticket_order o WHERE o.order_no = 'TTSEED00000012';
+INSERT INTO claim_application (id, claim_no, post_id, claimant_id, publisher_id, proof_description, contact_phone, status, review_remark, reviewed_at, cancelled_at, handover_time, handover_remark, created_at, updated_at) VALUES
+(1, 'CLMSEED00000001', 1, 4, 2, '黑色长柄雨伞，伞柄上是蓝色校徽挂件，伞面收拢处有白色绑带。今天上午十点左右在图书馆三楼东侧自习区丢失，可能是离开时落在座位旁。', '13734567890', 'PENDING', NULL, NULL, NULL, NULL, NULL, DATE_SUB(NOW(), INTERVAL 30 MINUTE), DATE_SUB(NOW(), INTERVAL 30 MINUTE)),
+(2, 'CLMSEED00000002', 10, 4, 5, '黑色双肩包，侧面网兜里有一把折叠伞，包内考研英语真题的扉页写着我的名字王浩然，另有一本蓝色封面的笔记本。', '13734567890', 'APPROVED', '信息核对一致，请今天下午到第一教学楼大厅交接。', DATE_SUB(NOW(), INTERVAL 20 HOUR), NULL, NULL, NULL, DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 20 HOUR)),
+(3, 'CLMSEED00000003', 11, 3, 2, '银色 U 盘 64G，挂有红色挂绳，U 盘外壳靠近接口处有一个小缺口，里面是我课程设计的资料文件夹。', '13923456789', 'COMPLETED', '信息核对无误，可以交接。', DATE_SUB(NOW(), INTERVAL 42 HOUR), NULL, DATE_SUB(NOW(), INTERVAL 1 DAY), '已当面交接并确认物品无误。', DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(4, 'CLMSEED00000004', 12, 4, 3, '钥匙一串共三把，其中一把是自行车钥匙，钥匙扣是透明圆形款，上面印有一只小猫图案。', '13734567890', 'COMPLETED', '描述与拾获物品一致。', DATE_SUB(NOW(), INTERVAL 44 HOUR), NULL, DATE_SUB(NOW(), INTERVAL 30 HOUR), '已在体育馆门口完成交接，感谢拾到的同学。', DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 30 HOUR)),
+(5, 'CLMSEED00000005', 4, 3, 2, '蓝色保温杯，杯盖是白色的，杯身有卡通贴纸，杯底有一点掉漆。今天中午在第一教学楼上课时弄丢了。', '13923456789', 'REJECTED', '描述的特征与发布信息不完全一致，请补充保温杯底部贴纸图案后重新申请。', DATE_SUB(NOW(), INTERVAL 3 HOUR), NULL, NULL, NULL, DATE_SUB(NOW(), INTERVAL 4 HOUR), DATE_SUB(NOW(), INTERVAL 3 HOUR)),
+(6, 'CLMSEED00000006', 7, 5, 2, '黑色无线鼠标，底部有一小块绿色标签，接收器在电池仓里。四天前在图书馆四楼电子阅览室使用过电脑。', '13645678901', 'CANCELLED', '申请人已撤销申请。', NULL, DATE_SUB(NOW(), INTERVAL 60 HOUR), NULL, NULL, DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 60 HOUR)),
+(7, 'CLMSEED00000007', 3, 2, 5, '白色 AirPods 耳机盒，背面有一道浅划痕，盒内只有右耳耳机。今天下午在体育馆羽毛球馆入口休息时遗失，左耳耳机还在我这里。', '13812345678', 'PENDING', NULL, NULL, NULL, NULL, NULL, DATE_SUB(NOW(), INTERVAL 1 HOUR), DATE_SUB(NOW(), INTERVAL 1 HOUR));
 
 -- ------------------------------------------------------------
--- 9. 退票记录
+-- 6. 站内通知
 -- ------------------------------------------------------------
-INSERT INTO refund_record (refund_no, order_id, user_id, refund_amount, fee_amount, reason, status, created_at)
-SELECT 'RFSEED00000001', o.id, o.user_id, o.refund_amount, o.refund_fee, '行程变更', 'SUCCESS', o.refund_time
-FROM ticket_order o WHERE o.order_no = 'TTSEED00000004';
-
-INSERT INTO refund_record (refund_no, order_id, user_id, refund_amount, fee_amount, reason, status, created_at)
-SELECT 'RFSEED00000002', o.id, o.user_id, o.refund_amount, o.refund_fee, '行程变更', 'SUCCESS', o.refund_time
-FROM ticket_order o WHERE o.order_no = 'TTSEED00000009';
-
-INSERT INTO refund_record (refund_no, order_id, user_id, refund_amount, fee_amount, reason, status, created_at)
-SELECT 'RFSEED00000003', o.id, o.user_id, o.refund_amount, o.refund_fee, '行程变更', 'SUCCESS', o.refund_time
-FROM ticket_order o WHERE o.order_no = 'TTSEED00000012';
-
--- ------------------------------------------------------------
--- 10. 根据有效订单（待支付、已支付）占用库存，校准可用库存
--- ------------------------------------------------------------
-UPDATE ticket_inventory i
-LEFT JOIN (
-    SELECT inventory_id, SUM(quantity) AS reserved
-    FROM ticket_order
-    WHERE status IN ('PENDING_PAYMENT', 'PAID')
-    GROUP BY inventory_id
-) r ON r.inventory_id = i.id
-SET i.available_stock = i.total_stock - COALESCE(r.reserved, 0);
+INSERT INTO notification (id, user_id, type, title, content, related_type, related_id, is_read, created_at) VALUES
+(1, 2, 'CLAIM_SUBMITTED', '收到新的认领申请', '王浩然 对《捡到一把黑色雨伞，伞柄有校徽挂件》提交了认领申请，请及时审核。', 'CLAIM', 1, 0, DATE_SUB(NOW(), INTERVAL 30 MINUTE)),
+(2, 2, 'CLAIM_CANCELLED', '认领申请已撤销', '陈雨桐 撤销了对《捡到黑色无线鼠标一个》的认领申请。', 'CLAIM', 6, 1, DATE_SUB(NOW(), INTERVAL 60 HOUR)),
+(3, 2, 'CLAIM_SUBMITTED', '收到新的认领申请', '李思琪 对《丢失银色 U 盘 64G，挂有红色挂绳》提交了认领申请。', 'CLAIM', 3, 1, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(4, 5, 'CLAIM_SUBMITTED', '收到新的认领申请', '王浩然 对《丢失黑色双肩包，内有考研资料》提交了认领申请，请及时审核。', 'CLAIM', 2, 1, DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(5, 4, 'CLAIM_APPROVED', '认领申请已通过', '你针对《丢失黑色双肩包，内有考研资料》的认领申请已通过审核，请尽快与发布者联系交接。', 'CLAIM', 2, 0, DATE_SUB(NOW(), INTERVAL 20 HOUR)),
+(6, 3, 'HANDOVER_COMPLETED', '物品交接已完成', '你针对《丢失银色 U 盘 64G，挂有红色挂绳》的认领已确认归还，感谢使用青禾失物招领。', 'CLAIM', 3, 1, DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(7, 3, 'CLAIM_REJECTED', '认领申请未通过', '很遗憾，你对《丢失蓝色保温杯，贴有小熊贴纸》的认领申请未通过：描述的特征与发布信息不完全一致，请补充保温杯底部贴纸图案后重新申请。', 'CLAIM', 5, 0, DATE_SUB(NOW(), INTERVAL 3 HOUR)),
+(8, 5, 'CLAIM_SUBMITTED', '收到新的认领申请', '张小明 对《捡到白色 AirPods 耳机盒（含右耳）》提交了认领申请，请及时审核。', 'CLAIM', 7, 0, DATE_SUB(NOW(), INTERVAL 1 HOUR));

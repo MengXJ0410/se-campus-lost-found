@@ -1,8 +1,8 @@
 # 复制本文件为 application-local.yml 并填写本机配置（application-local.yml 不会提交到 Git）
 spring:
   datasource:
-    url: jdbc:mysql://127.0.0.1:3307/se_train_ticket?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: ticket_app
+    url: jdbc:mysql://127.0.0.1:3307/campus_lost_found?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: lostfound_app
     password: your_database_password_here
 
 app:

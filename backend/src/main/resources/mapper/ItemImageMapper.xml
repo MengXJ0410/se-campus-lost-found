@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campuslostfound.mapper.ItemImageMapper">
+
+    <sql id="imageColumns">
+        id, post_id, image_url, sort_order, created_at
+    </sql>
+
+    <select id="findByPostId" resultType="ItemImage">
+        SELECT <include refid="imageColumns"/>
+        FROM item_image
+        WHERE post_id = #{postId}
+        ORDER BY sort_order ASC, id ASC
+    </select>
+
+    <select id="findByPostIds" resultType="ItemImage">
+        SELECT <include refid="imageColumns"/>
+        FROM item_image
+        WHERE post_id IN
+        <foreach collection="postIds" item="postId" open="(" separator="," close=")">
+            #{postId}
+        </foreach>
+        ORDER BY post_id ASC, sort_order ASC, id ASC
+    </select>
+
+    <insert id="insertBatch">
+        INSERT INTO item_image (post_id, image_url, sort_order, created_at)
+        VALUES
+        <foreach collection="images" item="img" separator=",">
+            (#{img.postId}, #{img.imageUrl}, #{img.sortOrder}, NOW())
+        </foreach>
+    </insert>
+
+    <delete id="deleteByPostId">
+        DELETE FROM item_image WHERE post_id = #{postId}
+    </delete>
+
+</mapper>

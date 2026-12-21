@@ -1,7 +1,7 @@
 spring:
   datasource:
-    url: ${TEST_DB_URL:jdbc:mysql://127.0.0.1:3307/se_train_ticket_test?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
-    username: ${TEST_DB_USERNAME:ticket_app}
+    url: ${TEST_DB_URL:jdbc:mysql://127.0.0.1:3307/campus_lost_found_test?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${TEST_DB_USERNAME:lostfound_app}
     password: ${TEST_DB_PASSWORD:}
   sql:
     init:
@@ -10,19 +10,16 @@ spring:
 app:
   jwt:
     # 仅用于自动化测试的专用密钥，不是生产/本地环境密钥
-    secret: test-only-jwt-secret-key-for-train-ticket-integration-tests-2026-0123456789
+    secret: test-only-jwt-secret-key-for-campus-lost-found-integration-tests-2026-0123456789
     expiration-minutes: 1440
-    issuer: train-ticket-system
-  order:
-    pay-timeout-minutes: 30
-    max-tickets-per-order: 4
-  expiry:
-    scan-enabled: false
+    issuer: campus-lost-found-system
+  upload:
+    dir: ${TEST_UPLOAD_DIR:../.local/test-uploads}
   cors:
     allowed-origins: http://localhost:5173
 
 logging:
   level:
     root: WARN
-    com.trainticket: INFO
+    com.campuslostfound: INFO
     org.springframework: WARN

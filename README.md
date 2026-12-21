@@ -23,6 +23,19 @@
 
 > 说明：注册、改密、管理员重置密码仍执行“6–32 位且同时包含字母和数字”的密码策略；示例账号 `1145141919810 / 123456` 由种子数据直接写入 BCrypt 哈希，便于课程演示直接登录。系统不采集电子邮箱，用户资料只保留手机号、性别、年级、专业、班级、学号等校园联系与学籍信息。
 
+### 课程设计信息
+
+| 项目 | 内容 |
+| --- | --- |
+| 学校 / 学院 | 中国计量大学 信息工程学院 |
+| 课程 / 学期 | 《软件工程》课程设计，2026 ~ 2027 学年第 1 学期 |
+| 题目 | 量寻失物招领（校园失物招领系统） |
+| 专业班级 | 24计算机4 |
+| 指导教师 | 张兆娟 |
+| 地点 / 时间 | 博雅北619，2026 年 12 月 21 日 ~ 12 月 24 日 |
+| 组长 / 组员 | 组长：孟鑫杰（2400303409）；组员：塔力哈尔、潘家毅、王严磊 |
+| 课程设计 Word 文档 | [任务书](docs/course-design/02课程设计任务书.docx)、[课程设计方案](docs/course-design/03课程设计方案.docx) |
+
 ---
 
 ## 2. 功能概览
@@ -325,7 +338,8 @@ se-train-ticket/                      # 本地目录名沿用，远程仓库为 
 ├── scripts/
 │   ├── init-test-db.ps1              # 重置测试库 campus_lost_found_test（ASCII-only）
 │   └── smoke-test.ps1                # 130 项端到端接口冒烟（ASCII-only）
-├── docs/                             # 8 份课程设计文档 + 16 张界面截图
+├── docs/                             # 8 份 Markdown 课程设计文档 + 16 张截图
+│   └── course-design/                # 按学校模板整理的 Word 文档（任务书、设计方案）与交付清单
 ├── .local/                           # 本地 MySQL 数据/日志/PID/上传目录（已忽略）
 ├── .gitignore
 ├── README.md
@@ -495,6 +509,10 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
 | [docs/06-测试报告.md](docs/06-测试报告.md) | 测试环境、50 项自动化测试、并发专项、130 项冒烟、浏览器联调、缺陷与修复、已知限制 |
 | [docs/07-部署与运行指南.md](docs/07-部署与运行指南.md) | 数据库/后端/前端部署、本地与 Nginx 生产配置、测试运行、常见问题排查 |
 | [docs/08-课程设计报告.md](docs/08-课程设计报告.md) | 课程设计报告正文（摘要、需求、设计、实现、测试、总结、参考资料） |
+| [docs/course-design/README.md](docs/course-design/README.md) | 课程设计 Word 文档与交付清单、基本信息、组员分工 |
+| [docs/course-design/02课程设计任务书.docx](docs/course-design/02课程设计任务书.docx) | 按学校模板更新的课程设计任务书（Word） |
+| [docs/course-design/03课程设计方案.docx](docs/course-design/03课程设计方案.docx) | 按学校模板更新的课程设计方案（Word） |
+| [docs/screenshots/](docs/screenshots/) | 16 张最终界面截图（首页、信息大厅、详情、发布、认领、通知、个人中心、管理端各页） |
 
 其他根目录文件：
 
@@ -525,3 +543,4 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
 | 前端入口 | `frontend/src/main.js` |
 | 数据库脚本 | `database/schema.sql`、`database/seed.sql` |
 | 测试脚本 | `scripts/init-test-db.ps1`、`scripts/smoke-test.ps1` |
+| 课程设计 Word 文档 | `docs/course-design/02课程设计任务书.docx`、`docs/course-design/03课程设计方案.docx`（副本同步自 `D:\se-kcsj\Docs\`） |

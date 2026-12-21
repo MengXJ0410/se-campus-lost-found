@@ -4,7 +4,7 @@
       <div class="profile-head">
         <span class="section-heading__eyebrow">MY ACCOUNT</span>
         <h1>个人中心</h1>
-        <p>管理你的个人资料与登录密码，保持联系方式准确以便接收订单通知。</p>
+        <p>管理你的个人资料与登录密码，保持联系方式准确，方便发布者或认领人及时联系你完成物品交接。</p>
       </div>
 
       <div v-if="loading" class="card profile-skeleton"><el-skeleton :rows="8" animated /></div>
@@ -46,8 +46,10 @@
           </dl>
 
           <div class="account-card__links">
-            <router-link to="/orders">我的订单 <el-icon><ArrowRight /></el-icon></router-link>
-            <router-link to="/search">查询车票 <el-icon><ArrowRight /></el-icon></router-link>
+            <router-link to="/my-posts">我的发布 <el-icon><ArrowRight /></el-icon></router-link>
+            <router-link to="/claims">认领中心 <el-icon><ArrowRight /></el-icon></router-link>
+            <router-link to="/notifications">消息通知 <el-icon><ArrowRight /></el-icon></router-link>
+            <router-link to="/publish">发布信息 <el-icon><ArrowRight /></el-icon></router-link>
           </div>
         </aside>
 

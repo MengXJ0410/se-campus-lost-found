@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="银色 U 盘">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5d7b99"/>
+      <stop offset="1" stop-color="#31465e"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+  <circle cx="566" cy="58" r="134" fill="#ffffff" opacity=".08"/>
+  <circle cx="72" cy="392" r="166" fill="#ffffff" opacity=".07"/>
+  <circle cx="516" cy="320" r="58" fill="none" stroke="#ffffff" stroke-width="2" opacity=".16"/>
+  <circle cx="102" cy="98" r="30" fill="none" stroke="#ffffff" stroke-width="2" opacity=".14"/>
+  <path d="M0 318 Q160 276 320 318 T640 308 V420 H0Z" fill="#ffffff" opacity=".08"/>
+  <ellipse cx="320" cy="248" rx="132" ry="26" fill="#041f2a" opacity=".18"/>
+  <g transform="translate(320 164) scale(0.95)"><circle cx="0" cy="-118" r="28" fill="none" stroke="#ffd88a" stroke-width="12"/><rect x="-48" y="-88" width="96" height="190" rx="18" fill="#fff"/><rect x="-30" y="-126" width="60" height="46" rx="7" fill="#ffd88a"/><rect x="-15" y="-114" width="10" height="10" rx="2" fill="#fff"/><rect x="6" y="-114" width="10" height="10" rx="2" fill="#fff"/><rect x="-25" y="-44" width="50" height="12" rx="6" fill="#0f8f7a" opacity=".25"/><rect x="-25" y="-18" width="32" height="12" rx="6" fill="#0f8f7a" opacity=".25"/></g>
+  <text x="320" y="366" text-anchor="middle" font-size="31" font-weight="700" fill="#ffffff" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif">银色 U 盘</text>
+  <text x="320" y="396" text-anchor="middle" font-size="12.5" letter-spacing="4" fill="#ffffff" opacity=".62" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif">QINGHE LOST &amp; FOUND</text>
+</svg>

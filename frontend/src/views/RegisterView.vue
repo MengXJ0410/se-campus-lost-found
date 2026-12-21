@@ -1,10 +1,10 @@
 <template>
   <AuthShell
-    headline="创建账号，开启从容旅程"
-    description="注册成为轨行票务用户，享受车票综合查询、在线预订、模拟支付与便捷退票服务。"
+    headline="加入青禾，让善意在校园流动"
+    description="注册成为青禾失物招领用户，发布寻物启事与失物招领信息，帮助失物回到主人身边。"
   >
     <div class="auth-form-head">
-      <span class="auth-form-head__eyebrow">JOIN RAILGO</span>
+      <span class="auth-form-head__eyebrow">JOIN QINGHE</span>
       <h2>注册新账号</h2>
       <p>已有账号？<router-link :to="loginLink" class="auth-inline-link">直接登录</router-link></p>
     </div>
@@ -38,7 +38,7 @@
       </el-button>
     </el-form>
 
-    <p class="auth-agreement">注册即表示你同意本系统仅用于课程设计演示，所有车票与支付均为模拟数据。</p>
+    <p class="auth-agreement">注册即表示你同意本系统仅用于课程设计演示，所有失物招领信息、认领与交接记录均为模拟数据。</p>
   </AuthShell>
 </template>
 

@@ -1,17 +1,15 @@
 <template>
-  <router-link :to="to" class="brand" :class="{ 'brand--light': light }" aria-label="轨行票务首页">
+  <router-link :to="to" class="brand" :class="{ 'brand--light': light }" aria-label="青禾失物招领首页">
     <span class="brand__mark">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M7.2 3h9.6A3.2 3.2 0 0 1 20 6.2v7.3a3.2 3.2 0 0 1-3.2 3.2H7.2A3.2 3.2 0 0 1 4 13.5V6.2A3.2 3.2 0 0 1 7.2 3Z" fill="currentColor" />
-        <path d="M6.4 8.3h11.2" stroke="var(--brand-cut, #1565e0)" stroke-width="1.5" stroke-linecap="round" />
-        <circle cx="8.4" cy="12.1" r="1.15" fill="var(--brand-cut, #1565e0)" />
-        <circle cx="15.6" cy="12.1" r="1.15" fill="var(--brand-cut, #1565e0)" />
-        <path d="m8 19 2-2.3M16 19l-2-2.3M5 21h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        <path d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1c0 5.4 7.1 11.3 7.1 11.3s7.1-5.9 7.1-11.3A7.1 7.1 0 0 0 12 2.6Z" fill="currentColor" />
+        <circle cx="12" cy="9.7" r="2.75" fill="var(--brand-cut, #0f8f7a)" />
+        <path d="M12 13.1c-2 0-3.5 1.1-3.5 2.4 0 .3.3.5.6.5h5.8c.3 0 .6-.2.6-.5 0-1.3-1.5-2.4-3.5-2.4Z" fill="var(--brand-cut, #0f8f7a)" opacity=".9" />
       </svg>
     </span>
     <span class="brand__text">
-      <strong>轨行票务</strong>
-      <small>RAILGO TICKETING</small>
+      <strong>青禾失物招领</strong>
+      <small>QINGHE LOST &amp; FOUND</small>
     </span>
   </router-link>
 </template>
@@ -38,8 +36,8 @@ defineProps({
   height: 40px;
   border-radius: 13px;
   color: #fff;
-  background: linear-gradient(145deg, #2d7cf3 0%, #1565e0 55%, #0b3f9e 100%);
-  box-shadow: 0 8px 18px rgba(21, 101, 224, 0.28);
+  background: linear-gradient(145deg, #2bc39a 0%, #10957f 55%, #0b6f7c 100%);
+  box-shadow: 0 8px 18px rgba(16, 149, 127, 0.3);
 }
 
 .brand__mark svg {
@@ -54,18 +52,20 @@ defineProps({
 }
 
 .brand__text strong {
-  font-size: 18px;
+  font-size: 17.5px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--ink-900);
+  white-space: nowrap;
 }
 
 .brand__text small {
   margin-top: 2px;
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 600;
-  letter-spacing: 0.17em;
+  letter-spacing: 0.14em;
   color: var(--ink-400);
+  white-space: nowrap;
 }
 
 .brand--light .brand__text strong {
@@ -77,7 +77,7 @@ defineProps({
 }
 
 .brand--light .brand__mark {
-  background: linear-gradient(145deg, #4b95ff, #1a6df0);
+  background: linear-gradient(145deg, #39d3aa, #10957f);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
 }
 </style>

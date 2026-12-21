@@ -1,7 +1,7 @@
 <template>
   <AuthShell
-    headline="下一程，从这里出发"
-    description="登录轨行票务，查询实时余票、预订心仪车次，并随时管理你的订单与行程。"
+    headline="让每一件失物，都能找到回家的路"
+    description="登录青禾失物招领，发布寻物启事与失物招领信息，提交认领申请并跟踪物品交接进度。"
   >
     <div class="auth-form-head">
       <span class="auth-form-head__eyebrow">WELCOME BACK</span>

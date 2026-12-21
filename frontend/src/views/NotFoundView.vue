@@ -4,23 +4,19 @@
       <BrandLogo />
       <div class="notfound-visual">
         <span class="notfound-code num">404</span>
-        <div class="notfound-track">
-          <span class="notfound-train">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7.2 3h9.6A3.2 3.2 0 0 1 20 6.2v7.3a3.2 3.2 0 0 1-3.2 3.2H7.2A3.2 3.2 0 0 1 4 13.5V6.2A3.2 3.2 0 0 1 7.2 3Z" fill="currentColor" />
-              <path d="M6.4 8.3h11.2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
-              <circle cx="8.4" cy="12.1" r="1.15" fill="#fff" />
-              <circle cx="15.6" cy="12.1" r="1.15" fill="#fff" />
-              <path d="m8 19 2-2.3M16 19l-2-2.3M5 21h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-            </svg>
-          </span>
-        </div>
+        <div class="notfound-track"></div>
+        <span class="notfound-pin">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1c0 5.4 7.1 11.3 7.1 11.3s7.1-5.9 7.1-11.3A7.1 7.1 0 0 0 12 2.6Z" fill="currentColor" />
+            <circle cx="12" cy="9.7" r="2.75" fill="#eef6f4" />
+          </svg>
+        </span>
       </div>
-      <h1>这趟列车没有停靠本站</h1>
-      <p>你访问的页面不存在或已被移动。可以返回首页，或重新查询心仪的车次。</p>
+      <h1>这条信息好像也走丢了</h1>
+      <p>你访问的页面不存在或已被移动。可以返回首页，或去信息大厅看看有没有你正在寻找的物品。</p>
       <div class="notfound-actions">
         <el-button type="primary" size="large" @click="router.push('/')">返回首页</el-button>
-        <el-button size="large" @click="router.push('/search')">查询车票</el-button>
+        <el-button size="large" @click="router.push('/posts')">进入信息大厅</el-button>
       </div>
     </div>
   </div>
@@ -40,9 +36,9 @@ const router = useRouter()
   place-items: center;
   padding: 30px;
   background:
-    radial-gradient(600px 360px at 15% 10%, rgba(21, 101, 224, 0.1), transparent 65%),
+    radial-gradient(600px 360px at 15% 10%, rgba(16, 149, 127, 0.1), transparent 65%),
     radial-gradient(500px 320px at 90% 90%, rgba(245, 158, 11, 0.1), transparent 65%),
-    #f1f5fb;
+    #f1f7f5;
 }
 
 .notfound-card {
@@ -51,7 +47,7 @@ const router = useRouter()
   border-radius: 28px;
   background: #fff;
   text-align: center;
-  box-shadow: 0 30px 70px rgba(9, 28, 62, 0.13);
+  box-shadow: 0 30px 70px rgba(7, 46, 52, 0.13);
 }
 
 .notfound-card :deep(.brand) {
@@ -68,8 +64,8 @@ const router = useRouter()
   margin-bottom: 20px;
   overflow: hidden;
   border-radius: 20px;
-  background: linear-gradient(145deg, #eef5ff 0%, #f8fbff 100%);
-  border: 1px solid #dce8fa;
+  background: linear-gradient(145deg, #e9f7f4 0%, #f7fcfb 100%);
+  border: 1px solid #d3ebe6;
 }
 
 .notfound-code {
@@ -77,7 +73,7 @@ const router = useRouter()
   line-height: 1;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #c5dbfb;
+  color: #bfe2dc;
 }
 
 .notfound-track {
@@ -86,24 +82,24 @@ const router = useRouter()
   right: 0;
   bottom: 22px;
   height: 2px;
-  background: repeating-linear-gradient(90deg, #b9cfee 0 12px, transparent 12px 22px);
+  background: repeating-linear-gradient(90deg, #a9d5ce 0 12px, transparent 12px 22px);
 }
 
-.notfound-train {
+.notfound-pin {
   position: absolute;
-  right: 42px;
+  right: 44px;
   bottom: 8px;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  background: linear-gradient(145deg, #3d86f5, #1358c8);
+  background: linear-gradient(145deg, #35c7a2, #108f7d);
   color: #fff;
-  box-shadow: 0 10px 20px rgba(21, 101, 224, 0.26);
+  box-shadow: 0 10px 20px rgba(16, 143, 125, 0.28);
 }
 
-.notfound-train svg {
+.notfound-pin svg {
   width: 28px;
   height: 28px;
 }
@@ -116,7 +112,7 @@ const router = useRouter()
 }
 
 .notfound-card p {
-  max-width: 380px;
+  max-width: 390px;
   margin: 10px auto 0;
   font-size: 13.5px;
   line-height: 1.8;

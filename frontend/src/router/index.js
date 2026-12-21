@@ -8,30 +8,42 @@ const routes = [
     component: () => import('@/layouts/UserLayout.vue'),
     children: [
       { path: '', name: 'home', component: () => import('@/views/HomeView.vue'), meta: { title: '首页' } },
-      { path: 'search', name: 'search', component: () => import('@/views/SearchView.vue'), meta: { title: '车票查询' } },
+      { path: 'posts', name: 'posts', component: () => import('@/views/PostListView.vue'), meta: { title: '信息大厅' } },
       {
-        path: 'booking/:scheduleId',
-        name: 'booking',
-        component: () => import('@/views/BookingView.vue'),
-        meta: { title: '填写订单', requiresAuth: true }
+        path: 'posts/:postId',
+        name: 'postDetail',
+        component: () => import('@/views/PostDetailView.vue'),
+        meta: { title: '信息详情' }
       },
       {
-        path: 'pay/:orderId',
-        name: 'pay',
-        component: () => import('@/views/PaymentView.vue'),
-        meta: { title: '订单支付', requiresAuth: true }
+        path: 'publish',
+        name: 'publish',
+        component: () => import('@/views/PublishView.vue'),
+        meta: { title: '发布信息', requiresAuth: true }
       },
       {
-        path: 'orders',
-        name: 'orders',
-        component: () => import('@/views/OrdersView.vue'),
-        meta: { title: '我的订单', requiresAuth: true }
+        path: 'publish/:postId',
+        name: 'postEdit',
+        component: () => import('@/views/PublishView.vue'),
+        meta: { title: '编辑信息', requiresAuth: true }
       },
       {
-        path: 'orders/:orderId',
-        name: 'orderDetail',
-        component: () => import('@/views/OrderDetailView.vue'),
-        meta: { title: '订单详情', requiresAuth: true }
+        path: 'my-posts',
+        name: 'myPosts',
+        component: () => import('@/views/MyPostsView.vue'),
+        meta: { title: '我的发布', requiresAuth: true }
+      },
+      {
+        path: 'claims',
+        name: 'claims',
+        component: () => import('@/views/ClaimsView.vue'),
+        meta: { title: '认领中心', requiresAuth: true }
+      },
+      {
+        path: 'notifications',
+        name: 'notifications',
+        component: () => import('@/views/NotificationsView.vue'),
+        meta: { title: '消息通知', requiresAuth: true }
       },
       {
         path: 'profile',
@@ -62,28 +74,28 @@ const routes = [
         meta: { title: '用户管理' }
       },
       {
-        path: 'stations',
-        name: 'adminStations',
-        component: () => import('@/views/admin/AdminStations.vue'),
-        meta: { title: '车站管理' }
+        path: 'categories',
+        name: 'adminCategories',
+        component: () => import('@/views/admin/AdminCategories.vue'),
+        meta: { title: '分类管理' }
       },
       {
-        path: 'trains',
-        name: 'adminTrains',
-        component: () => import('@/views/admin/AdminTrains.vue'),
-        meta: { title: '列车管理' }
+        path: 'locations',
+        name: 'adminLocations',
+        component: () => import('@/views/admin/AdminLocations.vue'),
+        meta: { title: '地点管理' }
       },
       {
-        path: 'schedules',
-        name: 'adminSchedules',
-        component: () => import('@/views/admin/AdminSchedules.vue'),
-        meta: { title: '发车计划' }
+        path: 'posts',
+        name: 'adminPosts',
+        component: () => import('@/views/admin/AdminPosts.vue'),
+        meta: { title: '信息管理' }
       },
       {
-        path: 'orders',
-        name: 'adminOrders',
-        component: () => import('@/views/admin/AdminOrders.vue'),
-        meta: { title: '订单管理' }
+        path: 'claims',
+        name: 'adminClaims',
+        component: () => import('@/views/admin/AdminClaims.vue'),
+        meta: { title: '认领记录' }
       }
     ]
   },
@@ -124,7 +136,7 @@ router.beforeEach((to) => {
 })
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} · 轨行票务` : '轨行票务 · 车票预订系统'
+  document.title = to.meta.title ? `${to.meta.title} · 青禾失物招领` : '青禾失物招领 · 校园失物招领平台'
 })
 
 export default router

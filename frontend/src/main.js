@@ -7,6 +7,7 @@ import './styles/main.css'
 import App from './App.vue'
 import router from './router'
 import { useAuthStore } from './stores/auth'
+import { useNotificationStore } from './stores/notification'
 
 const app = createApp(App)
 const pinia = createPinia()
@@ -15,9 +16,11 @@ app.use(router)
 app.use(ElementPlus, { locale: zhCn })
 
 const auth = useAuthStore(pinia)
+const notificationStore = useNotificationStore(pinia)
 window.addEventListener('auth-expired', () => {
   const hadSession = auth.isLoggedIn
   auth.clearSession()
+  notificationStore.clear()
   if (hadSession) {
     ElMessage.warning({ message: '登录状态已失效，请重新登录', grouping: true })
   }

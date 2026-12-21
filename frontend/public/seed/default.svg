@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="青禾失物招领">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#149b86"/>
+      <stop offset="1" stop-color="#0b5a71"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+  <circle cx="566" cy="58" r="134" fill="#ffffff" opacity=".08"/>
+  <circle cx="72" cy="392" r="166" fill="#ffffff" opacity=".07"/>
+  <circle cx="516" cy="320" r="58" fill="none" stroke="#ffffff" stroke-width="2" opacity=".16"/>
+  <circle cx="102" cy="98" r="30" fill="none" stroke="#ffffff" stroke-width="2" opacity=".14"/>
+  <path d="M0 318 Q160 276 320 318 T640 308 V420 H0Z" fill="#ffffff" opacity=".08"/>
+  <ellipse cx="320" cy="248" rx="132" ry="26" fill="#041f2a" opacity=".18"/>
+  <g transform="translate(320 164) scale(0.95)"><circle cx="0" cy="0" r="96" fill="#fff"/><path d="M0 -48 A48 48 0 0 0 -48 0 C-48 36 0 68 0 68 S48 36 48 0 A48 48 0 0 0 0 -48Z" fill="#0e8b7d"/><circle cx="0" cy="0" r="18" fill="#fff"/></g>
+  <text x="320" y="366" text-anchor="middle" font-size="31" font-weight="700" fill="#ffffff" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif">青禾失物招领</text>
+  <text x="320" y="396" text-anchor="middle" font-size="12.5" letter-spacing="4" fill="#ffffff" opacity=".62" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif">QINGHE LOST &amp; FOUND</text>
+</svg>

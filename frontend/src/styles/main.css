@@ -256,6 +256,42 @@ ul {
   background: var(--primary-soft);
 }
 
+.badge--published {
+  color: #087551;
+  background: var(--success-soft);
+}
+
+.badge--reserved,
+.badge--approved {
+  color: #a86204;
+  background: var(--accent-soft);
+}
+
+.badge--completed {
+  color: #0e6f72;
+  background: #e4f6f4;
+}
+
+.badge--rejected {
+  color: #b52b36;
+  background: var(--danger-soft);
+}
+
+.badge--offshelf {
+  color: #5f718b;
+  background: #eef2f7;
+}
+
+.type-badge--lost {
+  color: #0f5dc2;
+  background: #e8f1ff;
+}
+
+.type-badge--found {
+  color: #087551;
+  background: var(--success-soft);
+}
+
 .type-badge {
   display: inline-flex;
   align-items: center;

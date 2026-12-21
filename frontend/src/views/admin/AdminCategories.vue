@@ -2,18 +2,18 @@
   <div class="admin-page">
     <div class="admin-page__head">
       <div>
-        <h1>车站管理</h1>
-        <p>维护列车始发与终到所需的车站基础信息，已被引用的车站可停用但不可删除。</p>
+        <h1>分类管理</h1>
+        <p>维护物品分类与展示顺序，分类被信息引用时不可删除，可改为停用。</p>
       </div>
       <el-button type="primary" @click="openCreate">
-        <el-icon style="margin-right: 5px"><Plus /></el-icon>新增车站
+        <el-icon style="margin-right: 5px"><Plus /></el-icon>新增分类
       </el-button>
     </div>
 
     <div class="filter-card">
       <div class="filter-item">
         <label>关键词</label>
-        <el-input v-model="query.keyword" placeholder="代码 / 名称 / 城市 / 省份" clearable :prefix-icon="Search" @keyup.enter="search" />
+        <el-input v-model="query.keyword" placeholder="分类名称" clearable :prefix-icon="Search" @keyup.enter="search" />
       </div>
       <div class="filter-item">
         <label>状态</label>
@@ -27,23 +27,20 @@
     </div>
 
     <div class="table-card">
-      <el-table v-loading="loading" :data="list" row-key="id" empty-text="暂无车站数据">
+      <el-table v-loading="loading" :data="list" row-key="id" empty-text="暂无分类数据">
         <el-table-column prop="id" label="ID" width="64" />
-        <el-table-column label="车站代码" width="110">
-          <template #default="{ row }">
-            <span class="code-chip mono">{{ row.code }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="name" label="车站名称" min-width="120">
+        <el-table-column prop="name" label="分类名称" min-width="150">
           <template #default="{ row }"><span class="cell-title">{{ row.name }}</span></template>
         </el-table-column>
-        <el-table-column prop="city" label="所在城市" min-width="100" />
-        <el-table-column prop="province" label="所在省份" min-width="120" />
+        <el-table-column label="排序值" width="96">
+          <template #default="{ row }"><span class="num">{{ row.sortOrder }}</span></template>
+        </el-table-column>
+        <el-table-column label="关联信息数" width="120">
+          <template #default="{ row }"><span class="num">{{ row.postCount || 0 }}</span></template>
+        </el-table-column>
         <el-table-column label="状态" width="90">
           <template #default="{ row }">
-            <span class="badge" :class="row.status === 1 ? 'badge--paid' : 'badge--cancelled'">
-              {{ row.status === 1 ? '启用' : '停用' }}
-            </span>
+            <span class="badge" :class="row.status === 1 ? 'badge--paid' : 'badge--cancelled'">{{ row.status === 1 ? '启用' : '停用' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="创建时间" width="170">
@@ -53,7 +50,7 @@
           <template #default="{ row }">
             <div class="table-actions">
               <button type="button" class="action-link" @click="openEdit(row)">编辑</button>
-              <button type="button" class="action-link action-link--danger" @click="removeStation(row)">删除</button>
+              <button type="button" class="action-link action-link--danger" @click="removeCategory(row)">删除</button>
             </div>
           </template>
         </el-table-column>
@@ -73,32 +70,24 @@
       </div>
     </div>
 
-    <el-dialog v-model="dialogVisible" :title="dialogMode === 'create' ? '新增车站' : '编辑车站'" width="520px" :close-on-click-modal="false" destroy-on-close>
+    <el-dialog v-model="dialogVisible" :title="dialogMode === 'create' ? '新增分类' : '编辑分类'" width="460px" :close-on-click-modal="false" destroy-on-close>
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top" class="dialog-form" @submit.prevent="submitForm">
-        <div class="dialog-grid">
-          <el-form-item label="车站代码" prop="code">
-            <el-input v-model="form.code" placeholder="2-5 位字母，如 HZH" maxlength="5" />
-          </el-form-item>
-          <el-form-item label="车站名称" prop="name">
-            <el-input v-model="form.name" placeholder="如 杭州东" maxlength="50" />
-          </el-form-item>
-          <el-form-item label="所在城市" prop="city">
-            <el-input v-model="form.city" placeholder="如 杭州" maxlength="50" />
-          </el-form-item>
-          <el-form-item label="所在省份" prop="province">
-            <el-input v-model="form.province" placeholder="如 浙江省" maxlength="50" />
-          </el-form-item>
-        </div>
+        <el-form-item label="分类名称" prop="name">
+          <el-input v-model="form.name" placeholder="如 电子产品" maxlength="50" />
+        </el-form-item>
+        <el-form-item label="排序值（数值越小越靠前）" prop="sortOrder">
+          <el-input-number v-model="form.sortOrder" :min="0" :max="9999" :precision="0" style="width: 100%" />
+        </el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">
             <el-radio-button :value="1">启用</el-radio-button>
             <el-radio-button :value="0">停用</el-radio-button>
           </el-radio-group>
-          <span class="form-inline-tip">停用后不会出现在用户端车站下拉列表中</span>
+          <span class="form-inline-tip">停用后用户发布信息时不可选择该分类</span>
         </el-form-item>
         <div class="dialog-tip">
           <el-icon><InfoFilled /></el-icon>
-          <span>车站代码与名称均需唯一；已被列车或发车计划引用的车站无法删除，可改为停用。</span>
+          <span>分类名称需唯一；已有信息引用的分类无法删除，可改为停用。</span>
         </div>
       </el-form>
       <template #footer>
@@ -125,25 +114,20 @@ const dialogVisible = ref(false)
 const dialogMode = ref('create')
 const saving = ref(false)
 const formRef = ref()
-const form = reactive({ id: null, code: '', name: '', city: '', province: '', status: 1 })
+const form = reactive({ id: null, name: '', sortOrder: 0, status: 1 })
 
 const rules = {
-  code: [
-    { required: true, message: '请输入车站代码', trigger: 'blur' },
-    { pattern: /^[A-Za-z]{2,5}$/, message: '车站代码须为 2-5 位字母', trigger: 'blur' }
-  ],
   name: [
-    { required: true, message: '请输入车站名称', trigger: 'blur' },
-    { min: 2, max: 50, message: '车站名称长度须为 2-50 个字符', trigger: 'blur' }
+    { required: true, message: '请输入分类名称', trigger: 'blur' },
+    { max: 50, message: '分类名称不能超过 50 个字符', trigger: 'blur' }
   ],
-  city: [{ required: true, message: '请输入所在城市', trigger: 'blur' }],
-  province: [{ required: true, message: '请输入所在省份', trigger: 'blur' }]
+  sortOrder: [{ required: true, message: '请输入排序值', trigger: 'change' }]
 }
 
-async function loadStations() {
+async function loadList() {
   loading.value = true
   try {
-    const data = await adminApi.stations({
+    const data = await adminApi.categories({
       keyword: query.keyword.trim() || undefined,
       status: query.status === '' ? undefined : query.status,
       page: query.page,
@@ -153,7 +137,7 @@ async function loadStations() {
     total.value = data.total || 0
     if (query.page > 1 && list.value.length === 0 && total.value > 0) {
       query.page = Math.max(1, Math.ceil(total.value / query.size))
-      await loadStations()
+      await loadList()
     }
   } catch {
     list.value = []
@@ -165,44 +149,37 @@ async function loadStations() {
 
 function search() {
   query.page = 1
-  loadStations()
+  loadList()
 }
 
 function resetQuery() {
   query.keyword = ''
   query.status = ''
   query.page = 1
-  loadStations()
+  loadList()
 }
 
 function handlePageChange(page) {
   query.page = page
-  loadStations()
+  loadList()
 }
 
 function handleSizeChange(size) {
   query.size = size
   query.page = 1
-  loadStations()
+  loadList()
 }
 
 function openCreate() {
   dialogMode.value = 'create'
-  Object.assign(form, { id: null, code: '', name: '', city: '', province: '', status: 1 })
+  Object.assign(form, { id: null, name: '', sortOrder: 0, status: 1 })
   dialogVisible.value = true
   nextTick(() => formRef.value?.clearValidate())
 }
 
 function openEdit(row) {
   dialogMode.value = 'edit'
-  Object.assign(form, {
-    id: row.id,
-    code: row.code,
-    name: row.name,
-    city: row.city,
-    province: row.province,
-    status: row.status
-  })
+  Object.assign(form, { id: row.id, name: row.name, sortOrder: row.sortOrder, status: row.status })
   dialogVisible.value = true
   nextTick(() => formRef.value?.clearValidate())
 }
@@ -216,22 +193,16 @@ async function submitForm() {
   }
   saving.value = true
   try {
-    const payload = {
-      code: form.code.trim(),
-      name: form.name.trim(),
-      city: form.city.trim(),
-      province: form.province.trim(),
-      status: form.status
-    }
+    const payload = { name: form.name.trim(), sortOrder: Number(form.sortOrder), status: form.status }
     if (dialogMode.value === 'create') {
-      await adminApi.createStation(payload)
-      ElMessage.success('车站创建成功')
+      await adminApi.createCategory(payload)
+      ElMessage.success('分类创建成功')
     } else {
-      await adminApi.updateStation(form.id, payload)
-      ElMessage.success('车站信息已更新')
+      await adminApi.updateCategory(form.id, payload)
+      ElMessage.success('分类信息已更新')
     }
     dialogVisible.value = false
-    await loadStations()
+    await loadList()
   } catch {
     // 拦截器已提示
   } finally {
@@ -239,42 +210,29 @@ async function submitForm() {
   }
 }
 
-async function removeStation(row) {
+async function removeCategory(row) {
   try {
-    await ElMessageBox.confirm(
-      `确定删除车站“${row.name}”吗？若该车站已被列车或发车计划引用，系统将拒绝删除。`,
-      '删除车站',
-      { confirmButtonText: '确认删除', cancelButtonText: '取消', type: 'warning' }
-    )
+    await ElMessageBox.confirm(`确定删除分类“${row.name}”吗？若该分类下存在信息，系统将拒绝删除。`, '删除分类', {
+      confirmButtonText: '确认删除',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
   } catch {
     return
   }
   try {
-    await adminApi.deleteStation(row.id)
-    ElMessage.success('车站已删除')
-    await loadStations()
+    await adminApi.deleteCategory(row.id)
+    ElMessage.success('分类已删除')
+    await loadList()
   } catch {
     // 拦截器已提示
   }
 }
 
-onMounted(loadStations)
+onMounted(loadList)
 </script>
 
 <style scoped>
-.code-chip {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 7px;
-  background: var(--primary-soft);
-  color: var(--primary-dark);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-
 .form-inline-tip {
   margin-left: 12px;
   font-size: 11.5px;

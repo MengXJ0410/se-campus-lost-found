@@ -12,26 +12,26 @@
           <span>数据看板</span>
         </router-link>
 
-        <span class="admin-nav__label">业务管理</span>
+        <span class="admin-nav__label">平台管理</span>
+        <router-link to="/admin/posts" class="admin-nav__item" :class="{ active: isActive('/admin/posts') }">
+          <el-icon><Document /></el-icon>
+          <span>信息管理</span>
+        </router-link>
+        <router-link to="/admin/claims" class="admin-nav__item" :class="{ active: isActive('/admin/claims') }">
+          <el-icon><Tickets /></el-icon>
+          <span>认领记录</span>
+        </router-link>
+        <router-link to="/admin/categories" class="admin-nav__item" :class="{ active: isActive('/admin/categories') }">
+          <el-icon><Collection /></el-icon>
+          <span>分类管理</span>
+        </router-link>
+        <router-link to="/admin/locations" class="admin-nav__item" :class="{ active: isActive('/admin/locations') }">
+          <el-icon><Location /></el-icon>
+          <span>地点管理</span>
+        </router-link>
         <router-link to="/admin/users" class="admin-nav__item" :class="{ active: isActive('/admin/users') }">
           <el-icon><User /></el-icon>
           <span>用户管理</span>
-        </router-link>
-        <router-link to="/admin/stations" class="admin-nav__item" :class="{ active: isActive('/admin/stations') }">
-          <el-icon><Location /></el-icon>
-          <span>车站管理</span>
-        </router-link>
-        <router-link to="/admin/trains" class="admin-nav__item" :class="{ active: isActive('/admin/trains') }">
-          <el-icon><Van /></el-icon>
-          <span>列车管理</span>
-        </router-link>
-        <router-link to="/admin/schedules" class="admin-nav__item" :class="{ active: isActive('/admin/schedules') }">
-          <el-icon><Calendar /></el-icon>
-          <span>发车计划</span>
-        </router-link>
-        <router-link to="/admin/orders" class="admin-nav__item" :class="{ active: isActive('/admin/orders') }">
-          <el-icon><Tickets /></el-icon>
-          <span>订单管理</span>
         </router-link>
       </nav>
 
@@ -93,21 +93,24 @@ import {
   ArrowLeft,
   ArrowRight,
   Calendar,
+  Collection,
   DataAnalysis,
+  Document,
   Expand,
   Location,
   SwitchButton,
   Tickets,
-  User,
-  Van
+  User
 } from '@element-plus/icons-vue'
 import BrandLogo from '@/components/BrandLogo.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificationStore } from '@/stores/notification'
 import { formatDateCn, todayStr } from '@/utils/format'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const notificationStore = useNotificationStore()
 
 const sidebarOpen = ref(false)
 const todayText = formatDateCn(todayStr())
@@ -119,6 +122,7 @@ function isActive(path) {
 
 function logout() {
   auth.logout()
+  notificationStore.clear()
   ElMessage.success('已退出登录')
   router.replace({ name: 'login' })
 }
@@ -147,8 +151,8 @@ watch(
   width: 236px;
   color: #fff;
   background:
-    radial-gradient(300px 220px at 10% 0%, rgba(58, 138, 255, 0.24), transparent 68%),
-    linear-gradient(180deg, #0d2144 0%, #091830 55%, #071327 100%);
+    radial-gradient(300px 220px at 10% 0%, rgba(38, 196, 160, 0.22), transparent 68%),
+    linear-gradient(180deg, #0a2e36 0%, #08242c 55%, #061a22 100%);
   box-shadow: 6px 0 24px rgba(8, 24, 52, 0.08);
 }
 
@@ -156,8 +160,12 @@ watch(
   height: 72px;
   display: flex;
   align-items: center;
-  padding: 0 22px;
+  padding: 0 20px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.admin-sidebar__brand :deep(.brand__text strong) {
+  font-size: 16px;
 }
 
 .admin-nav {
@@ -174,7 +182,7 @@ watch(
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: rgba(196, 216, 246, 0.42);
+  color: rgba(196, 226, 222, 0.42);
 }
 
 .admin-nav__label:first-child {
@@ -189,7 +197,7 @@ watch(
   height: 42px;
   padding: 0 12px;
   border-radius: 11px;
-  color: rgba(215, 229, 249, 0.72);
+  color: rgba(215, 238, 234, 0.72);
   font-size: 13.5px;
   font-weight: 500;
   transition: all 0.18s ease;
@@ -207,8 +215,8 @@ watch(
 .admin-nav__item.active {
   color: #fff;
   font-weight: 600;
-  background: linear-gradient(90deg, rgba(43, 123, 242, 0.96) 0%, rgba(21, 101, 224, 0.82) 100%);
-  box-shadow: 0 10px 22px rgba(8, 44, 108, 0.45);
+  background: linear-gradient(90deg, rgba(30, 170, 142, 0.96) 0%, rgba(15, 128, 120, 0.85) 100%);
+  box-shadow: 0 10px 22px rgba(5, 54, 54, 0.45);
 }
 
 .admin-sidebar__foot {
@@ -223,7 +231,7 @@ watch(
   height: 38px;
   padding: 0 12px;
   border-radius: 10px;
-  color: rgba(215, 229, 249, 0.66);
+  color: rgba(215, 238, 234, 0.66);
   font-size: 12.5px;
   transition: all 0.18s ease;
 }
@@ -250,7 +258,7 @@ watch(
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: linear-gradient(145deg, #4b95ff, #1a6df0);
+  background: linear-gradient(145deg, #3ad2ac, #10957f);
   font-size: 13px;
   font-weight: 700;
 }
@@ -273,7 +281,7 @@ watch(
 
 .admin-sidebar__userinfo small {
   font-size: 10.5px;
-  color: rgba(196, 216, 246, 0.5);
+  color: rgba(196, 226, 222, 0.5);
 }
 
 .admin-sidebar__logout {
@@ -284,7 +292,7 @@ watch(
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: rgba(215, 229, 249, 0.6);
+  color: rgba(215, 238, 234, 0.6);
   font-size: 15px;
   cursor: pointer;
   transition: all 0.18s ease;

@@ -9,42 +9,40 @@
         <BrandLogo light />
 
         <div class="auth-visual__content">
-          <span class="auth-visual__eyebrow">RAILGO · 从容出发</span>
+          <span class="auth-visual__eyebrow">QINGHE · 让失物回家</span>
           <h1>{{ headline }}</h1>
           <p>{{ description }}</p>
           <ul class="auth-points">
             <li>
               <span class="auth-points__dot"><el-icon><Check /></el-icon></span>
-              <div><strong>综合查询</strong><small>按车站、日期、车型与价格快速筛选</small></div>
+              <div><strong>发布寻物 / 招领</strong><small>几分钟填写信息，让更多同学看到</small></div>
             </li>
             <li>
               <span class="auth-points__dot"><el-icon><Check /></el-icon></span>
-              <div><strong>清晰流程</strong><small>选座、填写乘车人、模拟支付一站式完成</small></div>
+              <div><strong>认领审核与交接</strong><small>提交归属证明，发布者审核后线下交接</small></div>
             </li>
             <li>
               <span class="auth-points__dot"><el-icon><Check /></el-icon></span>
-              <div><strong>安心退改</strong><small>阶梯手续费透明计算，退款模拟原路退回</small></div>
+              <div><strong>站内消息通知</strong><small>申请结果与交接进度第一时间知晓</small></div>
             </li>
           </ul>
         </div>
 
         <div class="auth-ticket">
           <div class="auth-ticket__head">
-            <span class="auth-ticket__no">G101</span>
-            <span class="auth-ticket__class">高铁 · 二等座</span>
+            <span class="auth-ticket__no">失物招领</span>
+            <span class="auth-ticket__class">公示中 · 图书馆</span>
           </div>
-          <div class="auth-ticket__route">
-            <div><strong>北京南</strong><small>07:00</small></div>
-            <div class="auth-ticket__line"><span></span><i>4时28分</i><span></span></div>
-            <div class="auth-ticket__right"><strong>上海虹桥</strong><small>11:28</small></div>
+          <div class="auth-ticket__route auth-ticket__notice">
+            <div><strong>捡到黑色雨伞</strong><small>伞柄有蓝色校徽挂件</small></div>
           </div>
           <div class="auth-ticket__foot">
-            <span>2026 · RAILGO</span>
+            <span>青禾失物招领 · 今日 10:20</span>
             <span class="auth-ticket__barcode"></span>
           </div>
         </div>
 
-        <div class="auth-visual__foot">© 2026 轨行票务 · 车票预订系统</div>
+        <div class="auth-visual__foot">© 2026 青禾失物招领 · 校园失物招领平台</div>
       </section>
 
       <section class="auth-panel">
@@ -65,8 +63,8 @@ import { ArrowLeft, Check } from '@element-plus/icons-vue'
 import BrandLogo from '@/components/BrandLogo.vue'
 
 defineProps({
-  headline: { type: String, default: '下一程，从这里出发' },
-  description: { type: String, default: '登录轨行票务，查询余票、预订车票并管理你的每一段旅程。' }
+  headline: { type: String, default: '让每一件失物，都能找到回家的路' },
+  description: { type: String, default: '登录青禾失物招领，发布寻物启事与失物招领信息，提交认领申请并跟踪交接进度。' }
 })
 </script>
 
@@ -78,9 +76,9 @@ defineProps({
   justify-content: center;
   padding: 28px;
   background:
-    radial-gradient(700px 400px at 10% 10%, rgba(21, 101, 224, 0.12), transparent 65%),
+    radial-gradient(700px 400px at 10% 10%, rgba(16, 149, 127, 0.12), transparent 65%),
     radial-gradient(600px 360px at 95% 85%, rgba(245, 158, 11, 0.1), transparent 65%),
-    #eef3fa;
+    #eef5f4;
 }
 
 .auth-shell {
@@ -91,7 +89,7 @@ defineProps({
   overflow: hidden;
   border-radius: 30px;
   background: #fff;
-  box-shadow: 0 36px 90px rgba(9, 28, 62, 0.18);
+  box-shadow: 0 36px 90px rgba(7, 38, 40, 0.18);
 }
 
 .auth-visual {
@@ -102,8 +100,8 @@ defineProps({
   overflow: hidden;
   color: #fff;
   background:
-    radial-gradient(520px 320px at 85% 18%, rgba(60, 147, 255, 0.4), transparent 65%),
-    linear-gradient(155deg, #0d2a59 0%, #0a1f42 46%, #07162e 100%);
+    radial-gradient(520px 320px at 85% 18%, rgba(56, 196, 160, 0.38), transparent 65%),
+    linear-gradient(155deg, #08353a 0%, #072a34 48%, #051d26 100%);
 }
 
 .auth-visual__glow {
@@ -118,7 +116,7 @@ defineProps({
   height: 320px;
   top: -120px;
   right: -90px;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.45), transparent 68%);
+  background: radial-gradient(circle, rgba(45, 196, 160, 0.42), transparent 68%);
 }
 
 .auth-visual__glow--two {
@@ -126,18 +124,14 @@ defineProps({
   height: 280px;
   bottom: -130px;
   left: -80px;
-  background: radial-gradient(circle, rgba(245, 158, 11, 0.24), transparent 68%);
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.22), transparent 68%);
 }
 
 .auth-visual__rail {
   position: absolute;
   inset: auto -10% -40px -10%;
   height: 210px;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.05) 0 2px,
-    transparent 2px 44px
-  );
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 44px);
   transform: perspective(300px) rotateX(58deg);
   transform-origin: bottom;
   mask-image: linear-gradient(to top, #000, transparent);
@@ -150,8 +144,8 @@ defineProps({
 }
 
 .auth-visual__content {
-  margin-top: 58px;
-  max-width: 420px;
+  margin-top: 52px;
+  max-width: 430px;
 }
 
 .auth-visual__eyebrow {
@@ -159,13 +153,13 @@ defineProps({
   margin-bottom: 14px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.22em;
-  color: #8fc0ff;
+  letter-spacing: 0.2em;
+  color: #8fe3d0;
 }
 
 .auth-visual__content h1 {
-  font-size: 38px;
-  line-height: 1.25;
+  font-size: 36px;
+  line-height: 1.28;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -174,14 +168,14 @@ defineProps({
   margin-top: 14px;
   font-size: 14.5px;
   line-height: 1.85;
-  color: rgba(226, 238, 255, 0.72);
+  color: rgba(222, 246, 241, 0.72);
 }
 
 .auth-points {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  margin-top: 32px;
+  gap: 17px;
+  margin-top: 30px;
 }
 
 .auth-points li {
@@ -198,8 +192,8 @@ defineProps({
   height: 24px;
   margin-top: 1px;
   border-radius: 8px;
-  background: rgba(86, 158, 255, 0.22);
-  color: #9bc5ff;
+  background: rgba(67, 201, 168, 0.22);
+  color: #9cebd8;
   font-size: 13px;
 }
 
@@ -214,12 +208,12 @@ defineProps({
   display: block;
   margin-top: 2px;
   font-size: 12.5px;
-  color: rgba(214, 230, 252, 0.62);
+  color: rgba(212, 240, 234, 0.62);
 }
 
 .auth-ticket {
   align-self: flex-end;
-  width: 260px;
+  width: 266px;
   margin-top: auto;
   padding: 18px 18px 14px;
   border-radius: 18px;
@@ -227,7 +221,7 @@ defineProps({
   border: 1px solid rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(10px);
   box-shadow: 0 22px 40px rgba(0, 0, 0, 0.24);
-  transform: rotate(-3deg);
+  transform: rotate(-2.5deg);
   transition: transform 0.3s ease;
 }
 
@@ -243,8 +237,7 @@ defineProps({
 }
 
 .auth-ticket__no {
-  font-family: var(--font-num);
-  font-size: 20px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -253,74 +246,37 @@ defineProps({
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 11px;
-  color: #cfe3ff;
+  color: #c9f3e8;
   background: rgba(255, 255, 255, 0.12);
-}
-
-.auth-ticket__route {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .auth-ticket__route strong {
   display: block;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
 }
 
 .auth-ticket__route small {
   display: block;
-  margin-top: 2px;
-  font-family: var(--font-num);
-  font-size: 13px;
-  color: rgba(214, 230, 252, 0.72);
-}
-
-.auth-ticket__right {
-  text-align: right;
-}
-
-.auth-ticket__line {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  font-size: 10px;
-  color: rgba(214, 230, 252, 0.62);
-}
-
-.auth-ticket__line::before {
-  content: '';
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-  order: 0;
-}
-
-.auth-ticket__line span {
-  display: none;
-}
-
-.auth-ticket__line i {
-  font-style: normal;
+  margin-top: 4px;
+  font-size: 12px;
+  color: rgba(214, 242, 236, 0.72);
 }
 
 .auth-ticket__foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 14px;
+  margin-top: 16px;
   padding-top: 10px;
   border-top: 1px dashed rgba(255, 255, 255, 0.22);
   font-size: 10px;
-  letter-spacing: 0.12em;
-  color: rgba(214, 230, 252, 0.55);
+  letter-spacing: 0.04em;
+  color: rgba(214, 242, 236, 0.58);
 }
 
 .auth-ticket__barcode {
-  width: 82px;
+  width: 72px;
   height: 16px;
   background: repeating-linear-gradient(
     90deg,
@@ -334,7 +290,7 @@ defineProps({
 .auth-visual__foot {
   margin-top: 24px;
   font-size: 11.5px;
-  color: rgba(214, 230, 252, 0.42);
+  color: rgba(214, 242, 236, 0.42);
 }
 
 .auth-panel {

@@ -16,23 +16,43 @@ export const userApi = {
   changePassword: (data) => http.put('/users/me/password', data)
 }
 
-export const stationApi = {
-  listEnabled: () => http.get('/stations')
+export const categoryApi = {
+  listEnabled: () => http.get('/categories')
 }
 
-export const ticketApi = {
-  search: (params) => http.get('/tickets/search', { params: clean(params) }),
-  detail: (scheduleId) => http.get(`/tickets/schedules/${scheduleId}`)
+export const locationApi = {
+  listEnabled: () => http.get('/locations'),
+  hot: () => http.get('/locations/hot')
 }
 
-export const orderApi = {
-  create: (data) => http.post('/orders', data),
-  list: (params) => http.get('/orders', { params: clean(params) }),
-  detail: (orderId) => http.get(`/orders/${orderId}`),
-  pay: (orderId, data) => http.post(`/orders/${orderId}/pay`, data),
-  cancel: (orderId) => http.post(`/orders/${orderId}/cancel`),
-  refundPreview: (orderId) => http.get(`/orders/${orderId}/refund-preview`),
-  refund: (orderId, data) => http.post(`/orders/${orderId}/refund`, data)
+export const postApi = {
+  search: (params) => http.get('/posts', { params: clean(params) }),
+  detail: (postId) => http.get(`/posts/${postId}`),
+  create: (data) => http.post('/posts', data),
+  update: (postId, data) => http.put(`/my/posts/${postId}`, data),
+  mine: (params) => http.get('/my/posts', { params: clean(params) }),
+  mineDetail: (postId) => http.get(`/my/posts/${postId}`),
+  offShelf: (postId) => http.patch(`/my/posts/${postId}/off-shelf`),
+  relist: (postId) => http.patch(`/my/posts/${postId}/relist`),
+  remove: (postId) => http.delete(`/my/posts/${postId}`),
+  uploadImage: (formData) => http.post('/files/images', formData)
+}
+
+export const claimApi = {
+  create: (data) => http.post('/claims', data),
+  list: (params) => http.get('/claims', { params: clean(params) }),
+  detail: (claimId) => http.get(`/claims/${claimId}`),
+  approve: (claimId, data) => http.post(`/claims/${claimId}/approve`, data),
+  reject: (claimId, data) => http.post(`/claims/${claimId}/reject`, data),
+  cancel: (claimId, data) => http.post(`/claims/${claimId}/cancel`, data || {}),
+  complete: (claimId, data) => http.post(`/claims/${claimId}/complete`, data || {})
+}
+
+export const notificationApi = {
+  list: (params) => http.get('/notifications', { params: clean(params) }),
+  unreadCount: () => http.get('/notifications/unread-count'),
+  markRead: (id) => http.patch(`/notifications/${id}/read`),
+  markAllRead: () => http.post('/notifications/read-all')
 }
 
 export const adminApi = {
@@ -44,27 +64,21 @@ export const adminApi = {
   updateUserStatus: (id, status) => http.patch(`/admin/users/${id}/status`, { status }),
   resetUserPassword: (id, data) => http.post(`/admin/users/${id}/reset-password`, data),
 
-  stations: (params) => http.get('/admin/stations', { params: clean(params) }),
-  createStation: (data) => http.post('/admin/stations', data),
-  updateStation: (id, data) => http.put(`/admin/stations/${id}`, data),
-  deleteStation: (id) => http.delete(`/admin/stations/${id}`),
+  categories: (params) => http.get('/admin/categories', { params: clean(params) }),
+  createCategory: (data) => http.post('/admin/categories', data),
+  updateCategory: (id, data) => http.put(`/admin/categories/${id}`, data),
+  deleteCategory: (id) => http.delete(`/admin/categories/${id}`),
 
-  trains: (params) => http.get('/admin/trains', { params: clean(params) }),
-  trainOptions: () => http.get('/admin/trains/options'),
-  createTrain: (data) => http.post('/admin/trains', data),
-  updateTrain: (id, data) => http.put(`/admin/trains/${id}`, data),
-  updateTrainStatus: (id, status) => http.patch(`/admin/trains/${id}/status`, { status }),
-  deleteTrain: (id) => http.delete(`/admin/trains/${id}`),
+  locations: (params) => http.get('/admin/locations', { params: clean(params) }),
+  createLocation: (data) => http.post('/admin/locations', data),
+  updateLocation: (id, data) => http.put(`/admin/locations/${id}`, data),
+  deleteLocation: (id) => http.delete(`/admin/locations/${id}`),
 
-  schedules: (params) => http.get('/admin/schedules', { params: clean(params) }),
-  scheduleDetail: (id) => http.get(`/admin/schedules/${id}`),
-  createSchedule: (data) => http.post('/admin/schedules', data),
-  updateScheduleStatus: (id, status) => http.patch(`/admin/schedules/${id}/status`, { status }),
-  updateInventory: (scheduleId, inventoryId, data) =>
-    http.put(`/admin/schedules/${scheduleId}/inventories/${inventoryId}`, data),
-  deleteSchedule: (id) => http.delete(`/admin/schedules/${id}`),
+  posts: (params) => http.get('/admin/posts', { params: clean(params) }),
+  reviewPost: (id, data) => http.post(`/admin/posts/${id}/review`, data),
+  offShelfPost: (id, data) => http.patch(`/admin/posts/${id}/off-shelf`, data || {}),
+  deletePost: (id) => http.delete(`/admin/posts/${id}`),
 
-  orders: (params) => http.get('/admin/orders', { params: clean(params) }),
-  orderDetail: (id) => http.get(`/admin/orders/${id}`),
-  cancelOrder: (id) => http.post(`/admin/orders/${id}/cancel`)
+  claims: (params) => http.get('/admin/claims', { params: clean(params) }),
+  claimDetail: (id) => http.get(`/admin/claims/${id}`)
 }

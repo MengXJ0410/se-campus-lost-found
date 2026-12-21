@@ -1,6 +1,6 @@
 # 开发日志（Updatelog）
 
-> 本文件按时间顺序记录车票预订系统的实际开发过程、关键决策、验证结果与问题修复，内容与仓库代码保持一致。
+> 本文件按时间顺序记录项目的实际开发过程、关键决策、验证结果与问题修复。项目最初为“车票预订系统”，2026-12-21 起按课程要求调整为“校园失物招领系统（量寻失物招领）”，下文保留车票系统阶段的历史记录，并完整记录改造过程。
 
 ## 2026-12-15
 
@@ -133,4 +133,89 @@
 - 更新根目录 `README.md`：功能概览、实际技术版本、架构图、数据库表、目录结构、快速开始（两种 MySQL 部署方式）、演示账号、测试结果与重跑命令、界面预览、文档索引、Git 规范、范围说明与项目信息。
 - 更新 `environment.txt`：补充测试库初始化脚本、`TEST_DB_PASSWORD`、测试预期、Swagger 检查、文档索引、脚本 ASCII/springdoc 版本注意事项。
 - 最终检查：`.gitignore` 忽略 `.local/`、`application-local.yml`、`.env`、`target/`、`node_modules/`、`dist/`；仓库中不包含真实数据库密码与 JWT 密钥；最新代码与文档提交并推送至远程 `main`。
+
+## 2026-12-21
+
+### 1. 选题调整与品牌确定
+- 按课程要求将系统由“车票预订系统（RailGo）”调整为“校园失物招领系统”，品牌名确定为 **量寻失物招领（LIANGXUN LOST & FOUND）**。
+- 选题理由：失物招领不涉及库存、支付、退款、超时取消等复杂交易逻辑，改造范围可控；业务闭环清晰（发布 → 审核公示 → 查询匹配 → 认领申请 → 审核 → 线下交接 → 确认归还），更贴合校园公益场景。
+- 技术架构保持不变：Spring Boot 3.3.4 + MyBatis + Spring Security/JWT + MySQL 8 + Vue 3 + Element Plus + Vite，继续采用单体分层架构，不引入微服务或消息队列。
+- 远程仓库地址调整为 `https://github.com/MengXJ0410/se-campus-lost-found.git`；包名统一为 `com.campuslostfound`，Maven 产物为 `campus-lost-found-backend-1.0.0.jar`，数据库为 `campus_lost_found` / `campus_lost_found_test`，应用账号为 `lostfound_app`。
+- 全站品牌文本由“青禾失物招领 / QINGHE”替换为“量寻失物招领 / LIANGXUN”，包括前端页面、Logo、路由标题、`index.html`、后端服务名、数据库脚本与种子数据；后续联调中发现 `frontend/index.html` 仍残留“青禾”标题，已一并修复。
+
+### 2. 数据库重构（7 张表）
+- 重写 `database/schema.sql`：移除车站、列车、席别、发车计划、库存、订单、乘车人、退票等 9 张车票表，新建 7 张表：
+  - `sys_user`、`category`、`campus_location`、`item_post`、`item_image`、`claim_application`、`notification`。
+- 关键约束：
+  - 用户名、分类名、地点名、认领编号唯一；外键关联分类/地点/发布者/信息/申请人；`claim_application` 增加 `claimant_id <> publisher_id` 检查约束防止自认领；各状态/类型字段均有 CHECK 约束与索引。
+  - 信息状态机：`PENDING_REVIEW → PUBLISHED → RESERVED → COMPLETED`，另有 `REJECTED`、`OFF_SHELF`；认领状态机：`PENDING → APPROVED → COMPLETED`，另有 `REJECTED`、`CANCELLED`。
+- 初版重写 `database/seed.sql`：5 用户、7 分类、10 地点、16 条信息（10 公示中 / 1 交接中 / 2 已完成 / 1 待审核 / 1 驳回 / 1 下架）、7 条认领、8 条通知；时间基于 `DATE_SUB(NOW(), INTERVAL ...)` 生成，保证看板近 7 天趋势有数据。（后续按用户提供的两张实拍图追加 2 个地点与 2 条带图信息，最终基线见第 9 节：12 地点、18 信息、2 张实拍图。）
+
+### 3. 示例账号与用户资料字段调整
+- 按用户要求将示例账号改为：姓名 **孟鑫杰**，男，大三，计算机科学与技术4班，学号 **2400303409**，账号 **1145141919810**，密码 **123456**（种子写入其 BCrypt 哈希；注册/改密策略仍为 6–32 位且同时包含字母和数字）。
+- `sys_user`、`User`、`UserProfileResponse`、`UpdateProfileRequest`、`RegisterRequest`、`AdminUserCreateRequest`、`AdminUserUpdateRequest`、`UserMapper`/`UserMapper.xml`、`AuthService`、`UserService` 增加 `gender/grade/major/className/studentNo` 字段的读写与校验；前端个人中心、注册页、管理员用户管理页同步支持展示与编辑。
+- 按用户要求**删除电子邮箱字段**：移除 `sys_user.email` 列、所有后端 DTO/实体/Service/Mapper 中的 email、前端注册/个人中心/用户管理中的邮箱输入与展示、页脚联系邮箱等，并全局清理残留的 `qinghe/QINGHE/青禾/张小明` 等旧文案。
+
+### 4. 后端失物招领业务实现
+- 重写后端包结构与业务：`com.campuslostfound` 下包含 common、config、controller（17 个）、dto、entity（7 个）、enums（PostType/PostStatus/ClaimStatus/UserRole）、mapper（7 个接口 + XML）、security、service（Auth/User/Category/Location/Post/Claim/Notification/FileStorage/Dashboard）。
+- 用户端接口：注册/登录、个人资料、修改密码；公开分类/地点/高发地点；信息综合查询/详情/发布；我的发布列表/详情/编辑/下架/重新公示/删除；认领提交/列表/详情/审核通过/驳回/撤销/确认归还；站内通知列表/未读数/已读/全部已读；图片上传。
+- 管理端接口：数据看板、用户管理（新增/编辑/禁用/重置密码/自我保护）、分类管理、地点管理、信息管理（审核/违规下架/删除）、认领记录只读查询。
+- 业务规则落地：
+  - 发布后进入待审核，管理员审核通过后公示；驳回必须填写备注。
+  - 分类、地点由管理员维护，被引用的不可删除只能停用，停用后不可用于发布。
+  - 认领不能针对自己的信息，同一用户同一信息不能重复提交待处理申请；通过一条申请时其余待审核申请自动驳回并通知；发布者确认归还后信息与认领同时变为已完成。
+  - 发布者下架公示中信息时自动关闭待审核认领并通知申请人；管理员违规下架 RESERVED 信息时同步取消已通过认领并通知双方。
+  - 已有认领记录的信息不可删除（发布者与管理员均受限）。
+  - 通知全部为站内通知；图片上传按文件魔数识别 JPG/PNG/GIF/WEBP，单张 ≤ 5MB、最多 5 张。
+- 并发一致性：认领的通过/驳回/撤销/确认归还统一采用“先锁 `item_post` 行、再锁 `claim_application` 行”的加锁顺序，配合条件状态更新，避免并发审核两条申请或与管理员下架并发时出现死锁/脏状态；`ClaimService` 相应重构后同步更新了单元测试 Mock。
+
+### 5. 按用户反馈调整：图片与公示中编辑
+- 用户指出展示物品不应使用生成的示例图：删除 `frontend/public/seed/` 下全部 15 张预置 SVG 及 `scripts/generate-seed-images.mjs`，`database/seed.sql` 中所有封面与图片改为 `NULL` 且不再插入 `item_image` 记录；删除前端 `DEFAULT_POST_IMAGE` 常量，卡片、详情画廊、认领卡片、管理端信息列表/详情/认领抽屉在无图或加载失败时统一显示渐变色占位区域“发布者暂未上传图片”。
+- 用户要求“失物招领”支持发布者修改信息以便后续替换真实图片：调整 `PostService.update` 允许 `PUBLISHED` 状态直接编辑并立即生效（状态保持 `PUBLISHED`、无需重新审核），`RESERVED/COMPLETED` 仍不可编辑；待审核/驳回/下架状态编辑后仍重新进入 `PENDING_REVIEW` 并清空审核备注。`PostRequest` 图片 URL 校验仅允许 `/uploads/images/**` 或 `http(s)://`，拒绝旧 `/seed/*` 地址。
+- 前端 `PublishView.vue` 对公示中信息显示“保存修改（立即生效）”与相应提示；`MyPostsView.vue` 对公示中信息显示“编辑 / 换图”按钮。
+
+### 6. 前端页面与最终界面
+- 前端全部重写为失物招领页面：用户端首页、信息大厅、信息详情、发布/编辑信息（图片上传最多 5 张）、我的发布、认领中心（我发起的/我收到的、审核/撤销/确认归还）、消息通知、个人中心（含学籍信息、无邮箱）、登录、注册、404；管理端数据看板（ECharts 趋势/分类分布/高发地点）、用户管理、分类管理、地点管理、信息管理、认领记录。
+- 示例登录页“示例账号 · 孟鑫杰”一键填充 `1145141919810 / 123456`；品牌 Logo、认证页壳组件、公共卡片/状态徽标全部改为量寻品牌视觉。
+- `npm run build` 成功；修复了 `frontend/index.html` 旧标题与 Vite 开发服务旧模块缓存导致管理端信息页白屏的问题（重启 Vite 后恢复，管理端全部页面无控制台错误）。
+
+### 7. 自动化测试与冒烟
+- 重写 `scripts/init-test-db.ps1`：数据库名替换为 `campus_lost_found` → `campus_lost_found_test`，校验 5 张核心表计数，保持 ASCII-only。
+- 重写 `scripts/smoke-test.ps1` 为失物招领端到端检查，共 **124 项**：覆盖健康检查、公开查询/筛选/排序/分页/非法参数、认证与权限、注册/资料/改密、发布→审核→驳回→编辑→公示中直接编辑并上传真实图片→下架/重新公示/管理员下架、认领全闭环与驳回/撤销、通知已读/全部已读、管理端看板及用户/分类/地点/信息/认领管理与权限隔离。
+- 新增/完善后端 JUnit 5 测试共 **10 个测试类、50 项**：
+  - 单元测试 24 项：`JwtTokenProviderTest`(5)、`PostServiceTest`(7)、`ClaimServiceTest`(7)、`FileStorageServiceTest`(5)。
+  - 集成测试 26 项（`@SpringBootTest + MockMvc + @ActiveProfiles("test")` 连接真实 MySQL 测试库）：`AuthSecurityIntegrationTest`(5)、`PostQueryIntegrationTest`(4)、`PostLifecycleIntegrationTest`(5)、`ClaimLifecycleIntegrationTest`(4)、`AdminManagementIntegrationTest`(4)、`ConcurrencyIntegrationTest`(4，覆盖并发重复认领、并发审核仅一条通过、完成 vs 撤销竞态、管理员下架 vs 通过竞态)。
+- 实际执行结果：
+  - `scripts/init-test-db.ps1`：users=5, categories=7, locations=10, posts=16, claims=7。
+  - `mvn -B test`：**Tests run: 50, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS**。
+  - `scripts/smoke-test.ps1`（干净种子业务库 + 最新后端）：**Passed: 124, Failed: 0**。
+  - 冒烟后重新执行 `schema.sql` + `seed.sql` 并重启后端，业务库恢复干净演示数据。
+
+### 8. 浏览器联调、截图与文档
+- 使用 Chromium 实际浏览器逐页验证最终版本：用户端首页、信息大厅、信息详情（无图占位）、发布信息、我的发布（公示中显示“编辑 / 换图”）、认领中心、消息通知、个人中心（孟鑫杰 / 男 / 大三 / 计算机科学与技术4班 / 2400303409，无邮箱）、登录（示例账号填充）、注册；管理端数据看板、用户管理（姓名/学籍信息列）、信息管理、认领记录、分类管理、地点管理。全部页面加载正常、无控制台错误。
+- 重新拍摄并替换 `docs/screenshots/` 下全部 16 张最终界面截图：`home.jpg`、`posts.jpg`、`post-detail.jpg`、`publish.jpg`、`my-posts.jpg`、`claims.jpg`、`notifications.jpg`、`profile.jpg`、`login.jpg`、`register.jpg`、`admin-dashboard.jpg`、`admin-users.jpg`、`admin-posts.jpg`、`admin-claims.jpg`、`admin-categories.jpg`、`admin-locations.jpg`。
+- 按“量寻失物招领”重写根目录 `README.md`、`environment.txt`、`docs/01-需求规格说明书.md` 至 `docs/08-课程设计报告.md`，内容与实际代码、7 张表、状态机、并发设计、50 项自动化测试与 124 项冒烟结果保持一致；`Updatelog.md` 保留车票系统历史并追加本次改造记录。
+- 最终收尾：重新构建前端 `npm run build`、重新打包后端并重启验证 8080/5173/3307 服务正常；提交前检查 `.gitignore` 与仓库内容，确认不包含真实数据库密码、JWT 密钥或本地配置。
+
+### 9. 追加用户提供的两张真实实拍图（最终基线）
+- 用户提供两张实拍图及对应描述：“实验室619倒数第三排的小米充电宝”“教室621窗台上的 OPPO 蓝牙耳机”，要求直接加入系统展示。此前“种子数据不预置图片”的临时方案由本次实拍图接入替代（不再使用任何生成的示例图）。
+- 从对话附件中提取原图并保存到 `backend/src/main/resources/static/uploads/images/`：
+  - `seed-xiaomi-powerbank-619.jpg`（小米充电宝实拍图，235,655 字节）
+  - `seed-oppo-earbuds-621.jpg`（OPPO 蓝牙耳机实拍图，477,095 字节）
+- 修改 `WebConfig.addResourceHandlers`：`/uploads/**` 同时映射运行时上传目录与 `classpath:/static/uploads/`，优先读取运行时上传文件，找不到时回退到 jar 内置种子实拍图。
+- 更新 `database/seed.sql`：
+  - 新增地点 `实验室619`、`教室621`（教学区），校园地点由 10 个增至 12 个。
+  - 新增两条 `PUBLISHED` 失物招领信息（post 17、18），发布者为孟鑫杰，分类为电子产品，封面分别指向上述两张实拍图，`place_detail` 分别为“实验室619倒数第三排”“教室621窗台”。
+  - `item_image` 新增 2 条记录对应两张实拍图；其余信息仍保持无图，由发布者自行上传。
+- 更新测试与脚本：
+  - `PostQueryIntegrationTest` 新增断言：公开列表包含小米充电宝与 OPPO 蓝牙耳机信息，地点分别为实验室619/教室621，封面与 `images` 为对应实拍图地址，其余种子信息仍无图。
+  - `scripts/smoke-test.ps1` 增加 6 项检查（两张种子信息封面展示、详情各返回 1 张图、两个图片 URL 均返回 200 且 `image/jpeg`），冒烟总数由 124 项增至 **130 项**。
+- 实际验证结果（最终基线）：
+  - `scripts/init-test-db.ps1`：users=5, categories=7, locations=12, posts=18, claims=7；`item_image`=2。
+  - `mvn -B test`：**Tests run: 50, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS**。
+  - 重置业务库并重启最新 jar 后运行 `scripts/smoke-test.ps1`：**Passed: 130, Failed: 0**。
+  - 直接访问 `http://127.0.0.1:8080/uploads/images/seed-xiaomi-powerbank-619.jpg` 与 `seed-oppo-earbuds-621.jpg` 均返回 200 `image/jpeg`；通过 Vite `/uploads` 代理同样返回 200。
+- 浏览器重新联调并重拍全部 16 张截图（桌面视口）：首页 Hero 动态显示 12 条公示信息/7 分类/12 地点；信息大厅前两张卡片展示 OPPO 蓝牙耳机与小米充电宝实拍图，其余无图卡片显示占位；信息详情截图改用 post 17（小米充电宝实拍图）；我的发布展示演示账号名下两张带图信息与“编辑 / 换图”；管理端信息管理展示实拍图缩略图；数据看板更新为招领成功率 13.33%、信息 18（公示中 12 / 寻物 6 / 招领 9）、认领 7、注册用户 4、校园地点 12。全部页面无控制台错误。
+- 同步更新 `README.md`、`environment.txt`、`docs/01`–`docs/08` 中的种子数据规模（12 地点、18 信息、2 张实拍图）、冒烟项数（130 项）、看板示例数值与浏览器联调记录。
+- 最终业务库已重新执行 `schema.sql` + `seed.sql` 并重启后端，恢复为干净种子基线（5 用户、7 分类、12 地点、18 信息、2 张实拍图、7 认领、8 通知）。
 

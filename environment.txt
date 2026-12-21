@@ -1,169 +1,184 @@
-========================================================================
-车票预订系统（se-train-ticket）开发环境说明 environment.txt
-最后更新：2026-12-15
-========================================================================
+量寻失物招领（校园失物招领系统）运行环境与验证说明 environment.txt
+================================================================
+更新时间：2026-12-21
+仓库远程：https://github.com/MengXJ0410/se-campus-lost-found
+本地目录：D:\se-kcsj\se-train-ticket（目录名沿用，项目内容已改为校园失物招领系统）
 
-一、本机实际验证过的开发环境
-------------------------------------------------------------------------
-操作系统        Windows 11 (PowerShell 5.1)
-JDK             C:\Java\jdk-17        （java 17.0.14 LTS，项目编译目标 Java 17）
-Maven           C:\apache-maven-4.0.0-rc-5 （mvn 4.0.0-rc-5，项目同时兼容 Maven 3.9+）
-Node.js         v24.11.0              （npm 11.6.1，npm registry 使用 npmmirror）
-MySQL           C:\Program Files\MySQL\MySQL Server 8.0 （8.0.43）
-Git             git 2.x
-浏览器          OpenCode 内置 Chromium（联调实际使用，1000×700 视口）；亦兼容 Chrome / Edge 最新版
-数据库客户端    mysql.exe（MySQL Server 8.0 自带）
+一、已验证的本机环境
+----------------------------------------------------------------
+操作系统    Windows 11
+JDK         C:\Java\jdk-17（17.0.14）
+Maven       4.0.0-rc-5
+Node.js     v24.11.0
+npm         11.6.1
+MySQL       8.0.43（C:\Program Files\MySQL\MySQL Server 8.0\bin）
 
-说明：
-- 系统已有 MySQL80 服务监听 3306，但本项目未使用该服务；为避免影响其他项目，
-  项目使用独立数据目录与独立端口 3307 启动本地 MySQL 实例。
-- JDK 17 未设置系统 JAVA_HOME 时，可在当前 PowerShell 会话执行：
-      $env:JAVA_HOME = 'C:\Java\jdk-17'
-      $env:Path = "$env:JAVA_HOME\bin;$env:Path"
-  然后执行 mvn -version 应显示 Java version: 17.x。
+后端技术栈  Spring Boot 3.3.4 + MyBatis 3.0.3 + Spring Security + JJWT 0.12.6
+            + Springdoc OpenAPI 2.6.0 + MySQL Connector/J，Java 17
+前端技术栈  Vue 3.5 + Vue Router 4 + Pinia 2 + Element Plus 2.8 + ECharts 5.5
+            + Axios 1.7 + Vite 5
+后端端口    8080
+前端端口    5173（Vite 开发服务，/api 与 /uploads 代理到 8080）
+MySQL端口   3307（项目独立实例，仅监听 127.0.0.1）
+Swagger     http://localhost:8080/swagger-ui.html
+健康检查    http://localhost:8080/api/health
 
-二、项目专用 MySQL 实例（本机）
-------------------------------------------------------------------------
-数据目录        <项目根>/.local/mysql-data          （已被 .gitignore 忽略）
-配置文件        <项目根>/.local/my-local.cnf
-端口            3307
-绑定地址        127.0.0.1
-数据库          se_train_ticket        业务库
-                se_train_ticket_test   自动化测试库
-应用账号        ticket_app（仅授予上述两个库的权限，密码见本地未提交配置）
-错误日志        <项目根>/.local/mysql-error.log
+二、项目独立 MySQL 实例（避免影响系统 3306 服务）
+----------------------------------------------------------------
+配置文件    D:\se-kcsj\se-train-ticket\.local\my-local.cnf
+数据目录    D:\se-kcsj\se-train-ticket\.local\mysql-data
+错误日志    D:\se-kcsj\se-train-ticket\.local\mysql-error.log
+PID 文件    D:\se-kcsj\se-train-ticket\.local\mysql.pid
+端口        3307
+业务库      campus_lost_found
+自动化测试库 campus_lost_found_test
+应用账号    lostfound_app（仅授予上述两个库权限）
+root 账号   仅本机开发使用（免密或按本机实际配置），不要写入提交文件
 
-首次初始化（在项目根目录 D:\se-kcsj\se-train-ticket 下执行）：
-  $mysqlBin = 'C:\Program Files\MySQL\MySQL Server 8.0\bin'
-  New-Item -ItemType Directory -Force -Path .local | Out-Null
-  & "$mysqlBin\mysqld.exe" --no-defaults --initialize-insecure `
-      --basedir="C:/Program Files/MySQL/MySQL Server 8.0" `
-      --datadir="D:/se-kcsj/se-train-ticket/.local/mysql-data" --console
+说明：.local/ 目录已被 .gitignore 忽略，不提交数据库文件、配置、日志与上传目录。
+真实数据库密码与 JWT 密钥只保存在未提交的
+backend/src/main/resources/application-local.yml 中。
 
-创建 .local/my-local.cnf（把路径替换为本机项目绝对路径，使用正斜杠）：
-  [mysqld]
-  basedir=C:/Program Files/MySQL/MySQL Server 8.0
-  datadir=D:/se-kcsj/se-train-ticket/.local/mysql-data
-  port=3307
-  bind-address=127.0.0.1
-  mysqlx=0
-  character-set-server=utf8mb4
-  collation-server=utf8mb4_0900_ai_ci
-  default-time-zone=+08:00
-  lc-messages-dir=C:/Program Files/MySQL/MySQL Server 8.0/share
-  log-error=D:/se-kcsj/se-train-ticket/.local/mysql-error.log
-  pid-file=D:/se-kcsj/se-train-ticket/.local/mysql.pid
+启动项目 MySQL（若 3307 未监听）：
+  Start-Process -FilePath 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe' `
+    -ArgumentList '--defaults-file=D:/se-kcsj/se-train-ticket/.local/my-local.cnf' `
+    -WindowStyle Hidden
+等待数秒后检查：
+  Get-NetTCPConnection -State Listen -LocalPort 3307
 
-启动实例（后台运行）：
-  Start-Process -FilePath "$mysqlBin\mysqld.exe" `
-      -ArgumentList '--defaults-file=D:/se-kcsj/se-train-ticket/.local/my-local.cnf' -WindowStyle Hidden
+停止项目 MySQL（可选，使用 mysqladmin 或按 PID 停止，避免影响系统 MySQL）：
+  $pidFile = 'D:\se-kcsj\se-train-ticket\.local\mysql.pid'
+  if (Test-Path $pidFile) { Stop-Process -Id ([int](Get-Content $pidFile)) -Force }
 
-验证连接：
-  & "$mysqlBin\mysql.exe" --host=127.0.0.1 --port=3307 --user=root --execute="SELECT VERSION();"
+三、数据库初始化与重置
+----------------------------------------------------------------
+mysql 客户端路径：
+  C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe
 
-停止实例（二选一）：
-  & "$mysqlBin\mysqladmin.exe" --host=127.0.0.1 --port=3307 --user=root shutdown
-  或结束 .local/mysql.pid 中记录的进程。
-
-其他开发者使用自己的 MySQL 8.0（3306 或任意端口）时：
-  1) 用管理员账号执行 database/schema.sql 与 database/seed.sql；
-  2) 执行 database/create-app-user.sql.example 创建应用账号（可自行修改密码）；
-  3) 复制 backend/src/main/resources/application-local.yml.example 为
-     application-local.yml，填写自己的数据库 URL、账号、密码与 JWT 密钥；
-  4) application-local.yml 已被 .gitignore 忽略，禁止提交真实密码与密钥。
-
-三、初始化业务库与模拟数据（本机示例，root 为项目实例的免密管理员）
-------------------------------------------------------------------------
+重置业务库（会 DROP 并重建 7 张表，仅用于开发/演示环境）：
   $mysql = 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe'
   & $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 `
-      --execute="source D:/se-kcsj/se-train-ticket/database/schema.sql"
+    --execute="source D:/se-kcsj/se-train-ticket/database/schema.sql"
   & $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 `
-      --execute="source D:/se-kcsj/se-train-ticket/database/seed.sql"
+    --execute="source D:/se-kcsj/se-train-ticket/database/seed.sql"
 
-  自动化测试库：执行 scripts/init-test-db.ps1 自动将 schema.sql / seed.sql 的库名替换为
-  se_train_ticket_test 并初始化（临时 SQL 写入 .local/test-db/，不修改受版本控制的文件）：
-      powershell -ExecutionPolicy Bypass -File scripts/init-test-db.ps1
-  本机预期计数：users=5, schedules=224, orders=12（种子数据）。
+种子数据规模（重置后核对）：
+  sys_user 5（1 管理员 + 4 普通用户）
+  category 7
+  campus_location 12（含实验室619、教室621）
+  item_post 18（PUBLISHED 12 / RESERVED 1 / COMPLETED 2 / PENDING_REVIEW 1 / REJECTED 1 / OFF_SHELF 1）
+  item_image 2（仅两张用户提供的真实实拍图：小米充电宝、OPPO 蓝牙耳机；其余信息无图，由发布者上传真实图片）
+  claim_application 7
+  notification 8
+  种子实拍图文件：backend/src/main/resources/static/uploads/images/seed-xiaomi-powerbank-619.jpg
+                  backend/src/main/resources/static/uploads/images/seed-oppo-earbuds-621.jpg
+  后端 WebConfig 将 /uploads/** 先映射运行时上传目录，找不到时回退到 classpath:/static/uploads/（种子实拍图随 jar 提供）。
 
-四、后端配置与启动
-------------------------------------------------------------------------
-工作目录        backend
-配置模板        backend/src/main/resources/application-local.yml.example
-本地配置        backend/src/main/resources/application-local.yml（不提交）
-默认配置        backend/src/main/resources/application.yml（仅非敏感项，激活 local profile）
-服务端口        8080
-接口前缀        /api
-健康检查        GET http://localhost:8080/api/health
-Swagger UI      http://localhost:8080/swagger-ui.html
+演示账号：
+  示例用户   账号 1145141919810 / 密码 123456
+             姓名 孟鑫杰，男，大三，计算机科学与技术4班，学号 2400303409
+  管理员     admin / Admin@123
+  其他用户   alice / bob / charlie，密码均为 User@123
+  说明：注册、改密、管理员重置密码要求 6-32 位且同时包含字母和数字；
+        示例账号 123456 仅因种子数据写入其 BCrypt 哈希而可直接登录。
+        系统已移除电子邮箱字段，所有页面、接口、数据库均不含 email。
 
-启动：
-  cd backend
-  $env:JAVA_HOME = 'C:\Java\jdk-17'
-  mvn spring-boot:run
-打包运行：
-  mvn clean package -DskipTests
-  java -jar target/train-ticket-backend-1.0.0.jar
+四、后端本地配置与启动
+----------------------------------------------------------------
+1) 复制配置模板（首次）：
+   Copy-Item backend\src\main\resources\application-local.yml.example `
+             backend\src\main\resources\application-local.yml
+   在 application-local.yml 中填写：
+     spring.datasource.url / username=lostfound_app / password
+     app.jwt.secret（至少 32 字节随机字符串）
+   application-local.yml 已被 .gitignore 忽略，禁止提交。
 
-五、前端配置与启动
-------------------------------------------------------------------------
-工作目录        frontend
-开发端口        5173
-接口代理        /api -> http://localhost:8080（见 vite.config.js）
-安装依赖        npm install
-启动开发服务    npm run dev
-生产构建        npm run build（产物位于 frontend/dist）
+2) 编译打包（会运行测试，需先配置测试库密码）：
+   $env:JAVA_HOME = 'C:\Java\jdk-17'
+   $env:Path = "$env:JAVA_HOME\bin;$env:Path"
+   cd D:\se-kcsj\se-train-ticket\backend
+   mvn -B clean package
+   产物：backend\target\campus-lost-found-backend-1.0.0.jar
 
-六、演示账号（仅用于本地模拟数据）
-------------------------------------------------------------------------
-管理员          admin    / Admin@123
-普通用户        demo     / User@123
-其他用户        alice、bob、charlie / User@123
+3) 启动后端（后台方式示例）：
+   $java = 'C:\Java\jdk-17\bin\java.exe'
+   Start-Process -FilePath $java `
+     -ArgumentList '-jar target/campus-lost-found-backend-1.0.0.jar --spring.profiles.active=local' `
+     -WorkingDirectory 'D:\se-kcsj\se-train-ticket\backend' `
+     -RedirectStandardOutput 'D:\se-kcsj\se-train-ticket\.local\backend.log' `
+     -RedirectStandardError  'D:\se-kcsj\se-train-ticket\.local\backend-err.log' `
+     -WindowStyle Hidden -PassThru |
+     ForEach-Object { Set-Content '.local\backend.pid' $_.Id }
 
-七、常用验证命令
-------------------------------------------------------------------------
-后端单元测试与接口集成测试（需要测试库 se_train_ticket_test 已初始化）：
-  powershell -ExecutionPolicy Bypass -File scripts/init-test-db.ps1
-  $env:TEST_DB_PASSWORD = '<ticket_app 的本地密码，见未提交的 application-local.yml>'
-  cd backend
-  $env:JAVA_HOME = 'C:\Java\jdk-17'
-  mvn test
-  预期：Tests run: 38, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS
+   注意：重新打包前先停止占用 8080 的旧 Java 进程，否则 Windows 会锁定 jar 导致
+   repackage 失败；改动 Mapper XML 或删除资源后务必使用 mvn clean package，
+   避免 target/classes 残留旧文件导致启动失败。
+   上传目录默认 ./uploads（相对后端启动目录），通过 /uploads/** 访问。
 
-前端生产构建：
-  cd frontend
+五、前端启动与构建
+----------------------------------------------------------------
+  cd D:\se-kcsj\se-train-ticket\frontend
   npm install
-  npm run build
+  npm run dev        # http://localhost:5173，代理 /api 与 /uploads 到 8080
+  npm run build      # 生产构建，输出到 frontend/dist
 
-接口冒烟测试（后端服务启动后，在项目根目录执行）：
-  powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
-  预期末行：Smoke test summary: 45 passed, 0 failed
-  说明：脚本会创建临时用户/订单/车站；如需保持业务库为干净种子状态，
-        执行完后重新运行 schema.sql 与 seed.sql。
+六、自动化测试与冒烟
+----------------------------------------------------------------
+1) 初始化测试库 campus_lost_found_test（脚本 ASCII-only，兼容 PowerShell 5.1）：
+   powershell -ExecutionPolicy Bypass -File scripts/init-test-db.ps1
+   预期输出包含：users=5, categories=7, locations=12, posts=18, claims=7
 
-Swagger / OpenAPI 检查：
-  http://localhost:8080/swagger-ui.html（302 跳转到 /swagger-ui/index.html）
-  http://localhost:8080/v3/api-docs（32 个路径模板）
+2) 运行后端全部测试（50 项：24 单元 + 26 集成/并发）：
+   $env:JAVA_HOME = 'C:\Java\jdk-17'
+   $env:Path = "$env:JAVA_HOME\bin;$env:Path"
+   $env:TEST_DB_PASSWORD = '本机 lostfound_app 的密码'
+   cd D:\se-kcsj\se-train-ticket\backend
+   mvn -B test
+   预期：Tests run: 50, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
 
-项目文档索引：
-  README.md
-  Updatelog.md
-  docs/01-需求规格说明书.md
-  docs/02-系统设计说明书.md
-  docs/03-详细设计说明书.md
-  docs/04-数据库设计说明书.md
-  docs/05-接口设计文档.md
-  docs/06-测试报告.md
-  docs/07-部署与运行指南.md
-  docs/08-课程设计报告.md
-  docs/screenshots/（实际运行截图）
+   测试配置位于 backend/src/test/resources/application-test.yml：
+   测试库 campus_lost_found_test，JWT 使用测试专用密钥，上传目录 .local/test-uploads。
+   可通过 TEST_DB_URL / TEST_DB_USERNAME / TEST_DB_PASSWORD / TEST_UPLOAD_DIR 覆盖。
+   测试会向测试库写入临时用户、信息、认领等数据；多次运行前建议重新执行
+   scripts/init-test-db.ps1 保持种子基线（尤其涉及种子数据计数的断言）。
+
+3) 端到端接口冒烟（对运行中的后端与业务库，130 项检查）：
+   powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
+   预期：Passed: 130 / Failed: 0 / ALL SMOKE CHECKS PASSED
+   脚本会创建临时用户、信息、认领、分类、地点并修改部分种子状态；
+   演示前请重新执行 schema.sql + seed.sql 恢复干净种子数据（并重启后端）。
+
+4) 浏览器联调要点：
+   - 示例账号 1145141919810 / 123456 登录，个人中心展示孟鑫杰、男、大三、
+     计算机科学与技术4班、学号 2400303409，无电子邮箱字段。
+   - 种子数据包含两条带真实实拍图的公示信息（实验室619倒数第三排小米充电宝、
+     教室621窗台 OPPO 蓝牙耳机），卡片与详情展示实拍图；其余信息无图时显示
+     “发布者暂未上传图片”占位；“我的发布”对公示中信息提供“编辑 / 换图”，
+     修改保存后立即生效无需重审。
+   - 管理员 admin / Admin@123 登录后台，数据看板、用户/信息/认领/分类/地点
+     页面均正常加载且无控制台错误。
+   - 最终 16 张界面截图保存在 docs/screenshots/。
+
+七、文档与日志
+----------------------------------------------------------------
+README.md                         项目总览、快速开始、测试结果、截图与文档索引
+Updatelog.md                      开发日志（保留车票系统历史并记录选题调整与本次改造）
+docs/01-需求规格说明书.md          需求、用例、业务规则、数据流图、验收标准
+docs/02-系统设计说明书.md          架构、模块、安全、并发一致性、部署设计
+docs/03-详细设计说明书.md          类图、状态机、流程/顺序图、关键算法、前端设计
+docs/04-数据库设计说明书.md        E-R 图、7 张表数据字典、约束索引、种子数据
+docs/05-接口设计文档.md            通用约定、全部接口、示例、错误码
+docs/06-测试报告.md                50 项自动化 + 130 项冒烟 + 浏览器联调 + 缺陷记录
+docs/07-部署与运行指南.md          部署步骤、Nginx 示例、测试命令、常见问题
+docs/08-课程设计报告.md            课程设计报告正文
 
 八、注意事项
-------------------------------------------------------------------------
-1. 不要提交 backend/src/main/resources/application-local.yml、.local/、.env
-   以及任何真实数据库密码、JWT 密钥。
-2. seed.sql 中的发车计划以执行脚本当天为基准向后生成 14 天，
-   若演示数据过期，可重新执行 database/schema.sql 与 database/seed.sql。
-3. 本系统为课程设计模拟系统，不接入真实铁路服务与支付平台。
-4. scripts/*.ps1 设计为 ASCII-only，以兼容 Windows PowerShell 5.1；
-   请通过 powershell -ExecutionPolicy Bypass -File 执行。
-5. springdoc 版本固定为 2.6.0（与 Spring Boot 3.3.4 兼容），不要升级到 2.8.x。
+----------------------------------------------------------------
+- 提交前确认 git status 不包含 application-local.yml、.local/、.env、target/、
+  node_modules/、dist/ 及任何真实密码或 JWT 密钥。
+- 脚本 scripts/init-test-db.ps1 与 scripts/smoke-test.ps1 保持 ASCII-only，
+  避免 Windows PowerShell 5.1 无 BOM 解析中文出错。
+- 若 Vite 开发服务修改代码后出现旧模块缓存错误（例如仍提示旧导出不存在），
+  重启 Vite 并强制刷新页面即可；修改 index.html 后请重新 npm run build。
+- 业务库被冒烟/浏览器测试写入脏数据后，执行 schema.sql + seed.sql 重置并重启后端，
+  即可恢复演示初始状态。

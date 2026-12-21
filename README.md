@@ -1,217 +1,396 @@
-# 软件工程课程设计——车票预订系统
+# 量寻失物招领 · 校园失物招领系统
 
-### 车票预订系统（Train Ticket Reservation System · 轨行票务 RailGo）
+> **量寻失物招领（LIANGXUN LOST & FOUND）** —— 面向高校校园的失物招领与寻物启事平台。  
+> 失主发布寻物启事、拾获者发布失物招领，经管理员审核后公示；失主提交认领申请与归属证明，发布者审核并线下交接，最终确认归还完成，形成可追溯的校园物品归还闭环。
 
-![Java](https://img.shields.io/badge/Java-17-orange)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.4-6DB33F)
-![MyBatis](https://img.shields.io/badge/MyBatis-3.0.3-2C2C2C)
-![Vue](https://img.shields.io/badge/Vue-3.5-42B883)
-![Element Plus](https://img.shields.io/badge/Element%20Plus-2.8-409EFF)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1)
-![Status](https://img.shields.io/badge/Status-Completed-success)
+---
 
 ## 1. 项目简介
 
-本项目为中国计量大学信息工程学院 2026—2027 学年第 1 学期《软件工程》课程设计项目。
+本项目为软件工程课程设计作品，选题由最初的“车票预订系统”调整为“校园失物招领系统”，在保留原有技术架构（Spring Boot 3 + MyBatis + Spring Security/JWT + MySQL 8 + Vue 3 + Element Plus + Vite）的前提下，移除了库存、支付、退款、超时取消等交易逻辑，围绕“发布 — 查询 — 匹配 — 认领 — 审核 — 交接 — 完成”重新设计了数据库、后端业务与前端页面。
 
-项目设计并实现了一个完整、可运行的车票预订系统：用户可以在线查询车票、预订并模拟支付、管理个人订单、申请退票与模拟退款；管理员可以维护用户、车站、列车与席别模板、发车计划、票价与库存，查询订单并查看业务数据统计看板。系统使用本地模拟数据，不接入真实铁路服务与支付平台。
+系统采用前后端分离的单体分层架构，不引入微服务、消息队列等额外中间件，适合课程设计、校园公益平台原型与后续二次开发。
 
-系统采用 B/S 架构、前后端分离与单体应用模式，后端使用 Java 17 + Spring Boot 3.3 + MyBatis + Spring Security + JWT，前端使用 Vue 3 + Element Plus + Vue Router + Pinia + Axios + Vite，数据库使用 MySQL 8.0。项目按照软件工程流程完成了需求分析、系统设计、数据库设计、编码实现、前后端联调、测试与文档整理，并通过 JUnit 5 自动化测试与实际浏览器联调验证。
+### 品牌与示例账号
+
+| 项目 | 内容 |
+| --- | --- |
+| 系统名称 | **量寻失物招领**（LIANGXUN LOST & FOUND） |
+| 示例用户 | 姓名 **孟鑫杰**，男，大三，计算机科学与技术4班，学号 **2400303409** |
+| 示例账号 | 用户名 **`1145141919810`** / 密码 **`123456`** |
+| 管理员账号 | `admin` / `Admin@123` |
+| 其他演示用户 | `alice`、`bob`、`charlie`，密码均为 `User@123` |
+
+> 说明：注册、改密、管理员重置密码仍执行“6–32 位且同时包含字母和数字”的密码策略；示例账号 `1145141919810 / 123456` 由种子数据直接写入 BCrypt 哈希，便于课程演示直接登录。系统不采集电子邮箱，用户资料只保留手机号、性别、年级、专业、班级、学号等校园联系与学籍信息。
+
+---
 
 ## 2. 功能概览
 
 ### 2.1 用户端
-- 用户注册、登录（JWT）、退出登录；
-- 个人信息查看与修改、修改密码；
-- 车票综合查询：出发站、到达站、乘车日期、列车类型、价格区间、排序（出发时间/历时/最低价）与分页；
-- 车票预订：每单 1–4 位乘车人，身份证号格式与同单去重校验，实时余票与票价快照；
-- 模拟支付：支付宝/微信支付/银行卡（均为模拟），30 分钟支付倒计时，超时自动取消并释放库存；
-- 个人订单：状态筛选、关键词搜索、订单详情、取消待支付订单；
-- 退票与模拟退款：退票预览、阶梯手续费（5% / 10% / 20% / 不可退）、模拟原路退款、防止重复退票。
+
+- **注册 / 登录 / 个人中心**：注册后自动登录；JWT 无状态认证；维护真实姓名、手机号、性别、年级、专业、班级、学号；修改密码。
+- **信息发布与编辑**：
+  - 发布“寻物启事（LOST）”或“失物招领（FOUND）”，填写标题、描述、分类、校园地点、详细位置、丢失/拾获时间，最多上传 5 张真实图片。
+  - 发布后进入“待审核”，管理员审核通过后公示。
+  - 发布者可在“我的发布”中管理信息：待审核/驳回/已下架状态可编辑并重新提交审核；**公示中的信息允许发布者直接编辑并立即生效（包括替换真实图片），无需先下架或重新审核**；交接中/已完成信息不可编辑。
+  - 支持下架、重新公示、删除（已有认领记录的信息不可删除）。
+- **信息大厅与详情**：按关键词（标题/描述/具体位置）、信息类型、物品分类、校园地点、发生时间范围查询；支持“最新发布 / 按发生时间”排序与分页；详情展示图片画廊、物品描述、发布者信息、认领状态与认领入口。
+- **认领申请与交接**：
+  - 对公示中的他人信息提交认领申请，填写归属证明（10–1000 字）与联系电话。
+  - 发布者审核：通过后信息进入“交接中（RESERVED）”，同一信息下其他待审核申请自动驳回并通知；驳回必须填写备注。
+  - 申请人可在待审核/待交接阶段撤销申请；交接中撤销后信息自动恢复公示。
+  - 双方线下交接后，由发布者在认领中心确认归还，认领与信息同时变为“已完成（COMPLETED）”。
+- **站内通知**：认领提交、审核通过/驳回、认领撤销、物品归还完成、信息审核通过/驳回、管理员下架等事件均产生站内通知，支持未读角标、单条已读与全部已读。
+- **首页**：品牌 Hero、综合查询面板、物品分类快捷入口、失物高发地点 Top 6、最新寻物与招领、四步归还流程。
 
 ### 2.2 管理端
-- 数据看板：核心指标卡、近 7 天订单趋势、已售车型分布、热门线路 Top 5；
-- 用户管理：查询、新增、编辑、启用/禁用、重置密码、管理员自我保护；
-- 车站管理：查询、新增、编辑、删除（被引用保护）；
-- 列车管理：车次、时刻、区间、到达日偏移与席别模板（票价/默认库存）配置；
-- 发车计划：按日期/车次/状态查询、新建计划（复制席别模板）、停售/恢复/停运、删除保护；
-- 票价与库存：查看定员/占用/可售余票，调整票价与定员并自动重算可用库存；
-- 订单管理：多条件查询、订单详情抽屉、取消待支付订单并释放库存。
 
-### 2.3 核心业务保障
-- **防超售**：库存行 `SELECT ... FOR UPDATE` + 条件扣减 `UPDATE ... WHERE available_stock >= quantity`，失败整体回滚；
-- **订单状态机**：`PENDING_PAYMENT → PAID → REFUNDED` 或 `PENDING_PAYMENT → CANCELLED`，所有迁移使用带原状态条件的 UPDATE；
-- **防重复退票**：退票采用条件更新 + `refund_record.order_id` 唯一约束 + 库存仅恢复一次；
-- **超时自动取消**：定时任务每 15 秒扫描超时待支付订单，每单使用独立事务取消并恢复库存；
-- **库存账实一致**：管理端调整定员时在 `READ_COMMITTED` 事务中锁定库存行，按“定员 − 有效订单占用”自动计算可用库存；
-- **权限控制**：`/api/admin/**` 仅管理员可访问；禁用用户的旧 JWT 立即失效；他人订单统一返回 404。
+- **数据看板**：招领成功率、信息发布总数、认领申请总数、注册用户数、近 7 天发布/认领/完成趋势、分类分布、失物高发地点 Top 5。
+- **用户管理**：分页搜索（用户名/姓名/手机/学号/专业）、新增、编辑、重置密码、启用/禁用；包含管理员自我保护（不可禁用或降级当前登录管理员）。
+- **分类管理**：物品分类增删改查、启用/停用、排序；被信息引用的分类不可删除，只能停用。
+- **地点管理**：校园地点（名称、所属区域、排序、状态）维护；被信息引用的地点不可删除。
+- **信息管理**：按关键词/状态/类型/分类筛选全部信息；审核通过/驳回（驳回必填备注）；违规下架（可填写原因，已交接中的信息同步取消已通过认领并通知双方）；无认领记录的信息可删除。
+- **认领记录**：按信息、状态、关键词查询全部认领申请及审核/交接记录，查看归属证明与双方联系方式。
 
-## 3. 技术栈（实际版本）
+### 2.3 核心状态机
 
-| 层次 | 技术 | 版本 | 用途 |
-| --- | --- | --- | --- |
-| 后端语言 | Java | 17（本机 17.0.14） | 编译与运行 |
-| 后端框架 | Spring Boot | 3.3.4 | Spring MVC、事务、定时任务、统一配置 |
-| 持久层 | MyBatis Spring Boot Starter | 3.0.3 | XML 映射与参数绑定 |
-| 安全 | Spring Security / JJWT | 6.1.x / 0.12.6 | 无状态认证、RBAC、HS256 JWT |
-| 接口文档 | Springdoc OpenAPI | 2.6.0 | Swagger UI 与 OpenAPI JSON |
-| 数据库 | MySQL（InnoDB） | 8.0.43 | 业务数据持久化 |
-| 构建 | Maven | 4.0.0-rc-5（兼容 3.9+） | 依赖管理与打包 |
-| 前端框架 | Vue | 3.5.x | Composition API + `<script setup>` |
-| UI 组件 | Element Plus + Icons | 2.8.x / 2.3.x | 组件库与图标，配合自定义设计体系 |
-| 路由/状态/请求 | Vue Router / Pinia / Axios | 4.4.x / 2.2.x / 1.7.x | 页面路由与守卫、认证状态、HTTP 拦截 |
-| 图表/构建 | ECharts / Vite | 5.5.x / 5.4.21 | 管理端看板图表、前端开发与打包 |
-| 测试 | JUnit 5 + Mockito + MockMvc | Spring Boot 管理版本 | 单元测试与真实 MySQL 接口集成测试 |
+**信息状态（`item_post.status`）**
+
+```text
+PENDING_REVIEW ──审核通过──> PUBLISHED ──认领通过──> RESERVED ──确认归还──> COMPLETED
+      │                        │
+      ├─审核驳回──> REJECTED    └─发布者下架/管理员违规下架──> OFF_SHELF
+      │                │                                      │
+      └──编辑后重新提交审核──> PENDING_REVIEW <──编辑后重新提交审核──┘
+```
+
+- 公示中的信息被发布者编辑时**保持 PUBLISHED 并立即生效**。
+- 发布者自行下架（无管理员备注）可重新公示；管理员下架（带审核备注）需编辑后重新提交审核。
+- 交接中信息被申请人撤销时回到 PUBLISHED；被管理员违规下架时，已通过认领同步变为 CANCELLED。
+
+**认领状态（`claim_application.status`）**
+
+```text
+PENDING ──通过──> APPROVED ──发布者确认归还──> COMPLETED
+   │                │
+   ├─驳回──> REJECTED
+   └─撤销──> CANCELLED <──撤销（待交接时撤销，信息恢复公示）
+```
+
+### 2.4 业务规则摘要
+
+| 编号 | 规则 |
+| --- | --- |
+| BR-01 | 信息发布后必须经管理员审核通过才可公示；待审核/驳回/已下架信息不出现在公开列表与详情。 |
+| BR-02 | 分类、地点由管理员统一维护；停用的分类/地点不可用于新发布或编辑信息。 |
+| BR-03 | 丢失/拾获时间不得晚于当前时间（允许 5 分钟时钟偏差）。 |
+| BR-04 | 同一用户不能对自己发布的信息提交认领；同一用户对同一信息同时只能有一条待审核/待交接申请。 |
+| BR-05 | 同一信息仅允许一条 APPROVED 认领；通过一条时其余 PENDING 申请自动驳回并通知。 |
+| BR-06 | 交接由发布者确认完成；确认后信息与认领同时变为 COMPLETED，公开详情仍可查看。 |
+| BR-07 | 归属证明为 10–1000 字文本 + 11 位手机号；认领详情仅申请人、发布者与管理员可见，无关用户返回 404。 |
+| BR-08 | 已有认领记录的信息不可删除（发布者与管理员均受限），可下架处理。 |
+| BR-09 | 管理员违规下架 RESERVED 信息时，同步取消已通过认领并通知申请人与发布者。 |
+| BR-10 | 上传图片仅支持 JPG/PNG/GIF/WEBP，单张 ≤ 5MB、最多 5 张，按文件魔数识别真实格式；种子数据仅内置用户提供的两张真实实拍图（实验室619小米充电宝、教室621 OPPO 蓝牙耳机），其余信息不预置图片，由发布者上传真实图片。 |
+| BR-11 | 通知为站内通知；用户被禁用后无法登录，已签发 JWT 立即失效。 |
+| BR-12 | 招领成功率 = 已完成信息数 ÷（公示中 + 交接中 + 已完成信息数）× 100%，保留两位小数。 |
+
+---
+
+## 3. 技术栈与实际版本
+
+| 层次 | 技术选型 | 实际版本 / 说明 |
+| --- | --- | --- |
+| 后端语言 | Java | JDK 17（`C:\Java\jdk-17`，17.0.14） |
+| 后端框架 | Spring Boot | 3.3.4（Web / Security / Validation） |
+| 持久层 | MyBatis Spring Boot Starter | 3.0.3，XML Mapper + 下划线转驼峰 |
+| 数据库 | MySQL | 8.0.43（InnoDB，utf8mb4） |
+| 认证 | JJWT | 0.12.6（HS256，无状态 JWT） |
+| 接口文档 | Springdoc OpenAPI | 2.6.0（`/swagger-ui.html`、`/v3/api-docs`） |
+| 构建 | Maven | 4.0.0-rc-5，产物 `campus-lost-found-backend-1.0.0.jar` |
+| 前端框架 | Vue 3 | 3.5.13（`<script setup>` 组合式 API） |
+| 路由 / 状态 | Vue Router 4 / Pinia 2 | 4.4.5 / 2.2.6 |
+| UI 组件 | Element Plus | 2.8.8 + `@element-plus/icons-vue` 2.3.1 |
+| 图表 | ECharts | 5.5.1（管理端看板） |
+| HTTP | Axios | 1.7.9，统一拦截器 |
+| 构建工具 | Vite | 5.4.x |
+| 测试 | JUnit 5 + Mockito + Spring Boot Test + MockMvc | 单元测试 + 真实 MySQL 集成测试 + 并发测试 |
+
+---
 
 ## 4. 系统架构
 
 ```mermaid
 flowchart LR
-    B["浏览器<br/>Vue 3 SPA（用户端 + 管理端）"]
-    subgraph BE["Spring Boot 单体应用（8080）"]
-        SEC["Spring Security 过滤链<br/>JWT 认证 + 角色控制"]
-        C["Controller 控制层"]
-        S["Service 业务逻辑层"]
-        M["Mapper 数据访问层（MyBatis XML）"]
-        T["OrderExpiryTask 定时任务"]
-        SEC --> C --> S --> M
-        T --> S
+    subgraph Browser["浏览器"]
+        U["用户端 Vue 3 SPA<br/>首页 / 信息大厅 / 发布 / 认领 / 通知 / 个人中心"]
+        A["管理端 Vue 3 SPA<br/>数据看板 / 用户 / 分类 / 地点 / 信息 / 认领"]
     end
-    DB[("MySQL 8.0<br/>se_train_ticket")]
-    B -->|"RESTful API / JSON / Bearer JWT"| SEC
-    M -->|"JDBC"| DB
+
+    subgraph Frontend["frontend (Vite dev / Nginx 静态资源)"]
+        V["Vue Router + Pinia + Element Plus + ECharts"]
+        AX["Axios 拦截器<br/>Bearer Token / 统一错误提示 / 401 跳转"]
+    end
+
+    subgraph Backend["backend (Spring Boot 3.3.4 :8080)"]
+        SEC["Spring Security + JWT 过滤器<br/>无状态鉴权 / ROLE_ADMIN"]
+        C["Controller 层<br/>Auth / User / Post / Claim / Notification / File / Admin"]
+        S["Service 层<br/>业务校验 / 状态机 / 事务与悲观锁"]
+        M["Mapper 层 (MyBatis XML)"]
+        FS["本地图片存储<br/>/uploads/images/**"]
+    end
+
+    subgraph Data["数据与存储"]
+        DB[("MySQL 8.0 :3307<br/>campus_lost_found")]
+        UP[("backend/uploads<br/>用户上传图片")]
+    end
+
+    U --> V
+    A --> V
+    V --> AX
+    AX -->|"HTTP /api/** (JSON)"| SEC
+    SEC --> C
+    C --> S
+    S --> M
+    M --> DB
+    S --> FS
+    FS --> UP
+    AX -->|"GET /uploads/**"| FS
 ```
 
-- **Controller**：接收请求、`@Valid` 参数校验、权限注解、统一响应包装；
-- **Service**：业务规则、事务边界、库存与订单状态迁移、退款计算、统计聚合；
-- **Mapper**：MyBatis XML 参数化 SQL、动态查询、库存条件更新、统计聚合；
-- **Security**：`JwtAuthenticationFilter` 解析令牌并加载最新用户状态；401/403 返回统一 JSON；
-- **Frontend**：Axios 拦截器注入令牌与统一错误处理；Pinia 持久化登录态；路由守卫控制登录/管理员页面访问。
+### 分层职责
 
-## 5. 数据库设计
+- **Controller**：参数校验（Jakarta Validation）、获取当前登录用户、统一包装 `ApiResponse<T>`；管理端控制器使用 `@PreAuthorize("hasRole('ADMIN')")`。
+- **Service**：业务规则、状态流转、事务边界、并发控制（`SELECT ... FOR UPDATE` 行锁 + 条件更新）、站内通知写入。
+- **Mapper**：MyBatis XML 编写动态查询、关联查询与条件状态更新；实体与 DTO 分离。
+- **安全**：`JwtAuthenticationFilter` 每次请求解析 JWT 后从数据库校验用户存在且启用，再写入 `SecurityContext`；未认证返回统一 JSON 401，越权返回统一 JSON 403。
+- **统一响应**：`{ code, message, data }`；分页数据 `{ records, total, page, size, pages }`；异常由 `GlobalExceptionHandler` 统一转换为对应 HTTP 状态与提示。
+- **前端**：用户端与管理端共用组件与样式体系，通过路由 `meta.requiresAuth / requiresAdmin` 隔离；`auth` 与 `notification` 两个 Pinia Store 管理会话与未读角标。
 
-数据库共 9 张表，完整字段、约束、索引与 E-R 图见 [`docs/04-数据库设计说明书.md`](docs/04-数据库设计说明书.md)。
+---
 
-| 数据表 | 说明 |
-| --- | --- |
-| `sys_user` | 用户信息（BCrypt 密码、角色 USER/ADMIN、启用状态） |
-| `station` | 车站信息（代码、名称、城市、省份、状态） |
-| `train` | 列车模板（车次、类型、始发/终到站、时刻、到达日偏移、历时） |
-| `train_seat` | 列车席别模板（席别、基准票价、默认库存） |
-| `train_schedule` | 发车计划（列车/时刻/站点快照、售票状态、计划日期时刻唯一） |
-| `ticket_inventory` | 车票库存（计划×席别、票价、定员、可用库存，`0 ≤ 可用 ≤ 定员`） |
-| `ticket_order` | 车票订单（订单号、票数 1–4、单价/总额快照、状态、支付/取消/退款信息） |
-| `order_passenger` | 订单乘车人（同单证件唯一） |
-| `refund_record` | 退票记录（退款单号唯一、`order_id` 唯一防止重复退票） |
+## 5. 数据库设计（7 张表）
 
-模拟数据：5 个用户（1 管理员 + 4 普通用户）、15 个车站、16 趟列车（G/D/C/Z/T/K 六种车型）、44 条席别模板；`seed.sql` 通过 MySQL 8 递归 CTE 生成从执行当天起 14 天的 224 条发车计划与 602 条库存；另有 12 笔示例订单（覆盖待支付、已支付、已取消、已退票）与 3 条退票记录。
+```mermaid
+erDiagram
+    SYS_USER ||--o{ ITEM_POST : publishes
+    SYS_USER ||--o{ CLAIM_APPLICATION : applies
+    SYS_USER ||--o{ NOTIFICATION : receives
+    CATEGORY ||--o{ ITEM_POST : classifies
+    CAMPUS_LOCATION ||--o{ ITEM_POST : locates
+    ITEM_POST ||--o{ ITEM_IMAGE : has
+    ITEM_POST ||--o{ CLAIM_APPLICATION : receives
+
+    SYS_USER {
+        bigint id PK
+        varchar username UK
+        varchar password
+        varchar real_name
+        varchar phone
+        varchar gender
+        varchar grade
+        varchar major
+        varchar class_name
+        varchar student_no
+        varchar role
+        tinyint status
+    }
+    CATEGORY {
+        bigint id PK
+        varchar name UK
+        int sort_order
+        tinyint status
+    }
+    CAMPUS_LOCATION {
+        bigint id PK
+        varchar name UK
+        varchar area
+        int sort_order
+        tinyint status
+    }
+    ITEM_POST {
+        bigint id PK
+        varchar post_type
+        varchar title
+        text description
+        bigint category_id FK
+        bigint location_id FK
+        varchar place_detail
+        datetime event_time
+        bigint publisher_id FK
+        varchar cover_image
+        varchar status
+        varchar audit_remark
+        int view_count
+    }
+    ITEM_IMAGE {
+        bigint id PK
+        bigint post_id FK
+        varchar image_url
+        int sort_order
+    }
+    CLAIM_APPLICATION {
+        bigint id PK
+        varchar claim_no UK
+        bigint post_id FK
+        bigint claimant_id FK
+        bigint publisher_id FK
+        varchar proof_description
+        varchar contact_phone
+        varchar status
+        varchar review_remark
+        datetime reviewed_at
+        datetime cancelled_at
+        datetime handover_time
+        varchar handover_remark
+    }
+    NOTIFICATION {
+        bigint id PK
+        bigint user_id FK
+        varchar type
+        varchar title
+        varchar content
+        varchar related_type
+        bigint related_id
+        tinyint is_read
+    }
+```
+
+| 表名 | 说明 | 关键约束 / 索引 |
+| --- | --- | --- |
+| `sys_user` | 用户（含学籍信息与角色） | `username` 唯一；`role/status` 检查约束；`(role,status)` 索引 |
+| `category` | 物品分类 | `name` 唯一；`status`、`sort_order` 检查约束 |
+| `campus_location` | 校园地点 | `name` 唯一；`area` 索引；`status`、`sort_order` 检查约束 |
+| `item_post` | 寻物启事 / 失物招领信息 | 外键关联分类/地点/发布者；状态与类型检查约束；`(status,post_type)`、分类/地点/发布者/时间等索引 |
+| `item_image` | 信息图片（最多 5 张） | `post_id` 外键 `ON DELETE CASCADE` |
+| `claim_application` | 认领申请 | `claim_no` 唯一；`claimant_id <> publisher_id` 检查约束；防止自认领 |
+| `notification` | 站内通知 | `user_id` 外键；`(user_id,is_read,created_at)` 索引 |
+
+### 种子数据（`database/seed.sql`）
+
+- 用户 5 个：`admin`（管理员）、`1145141919810`（孟鑫杰）、`alice`、`bob`、`charlie`。
+- 分类 7 个：证件卡片、电子产品、书籍资料、钥匙锁具、雨伞水杯、衣物配饰、其他物品。
+- 校园地点 12 个：图书馆、第一教学楼、第二教学楼、第一食堂、第二食堂、东区宿舍、西区宿舍、体育馆、操场、校园快递驿站、实验室619、教室621。
+- 信息 18 条：12 条公示中、1 条交接中、2 条已完成、1 条待审核、1 条审核驳回、1 条已下架；其中 **2 条公示中信息使用用户提供的真实实拍图**（`实验室619倒数第三排捡到小米充电宝`、`教室621窗台上捡到 OPPO 蓝牙耳机`），图片保存在 `backend/src/main/resources/static/uploads/images/` 并随 jar 打包；其余信息封面与图片留空，由发布者上传真实图片，无图时前端显示占位区域。
+- 认领申请 7 条：覆盖待审核、待交接、已完成、已驳回、已撤销；站内通知 8 条。
+- 时间字段基于 `DATE_SUB(NOW(), INTERVAL ...)` 生成，便于看板展示近 7 天趋势。
+
+---
 
 ## 6. 项目目录结构
 
 ```text
-se-train-ticket/
-├── backend/                         # Spring Boot 3.3 后端工程
+se-train-ticket/                      # 本地目录名沿用，远程仓库为 se-campus-lost-found
+├── backend/                          # Spring Boot 后端
 │   ├── pom.xml
 │   └── src/
-│       ├── main/java/com/trainticket/
-│       │   ├── common/              # 统一响应、分页、业务异常、全局异常处理
-│       │   ├── config/              # Security、OpenAPI 配置
-│       │   ├── controller/          # 用户端与管理端 REST 控制器
-│       │   ├── dto/ entity/ enums/  # 请求/响应 DTO、实体、业务枚举
-│       │   ├── mapper/              # MyBatis Mapper 接口
-│       │   ├── security/            # JWT、认证过滤器、401/403 处理器
-│       │   └── service/             # 业务服务、定时任务、视图装配
-│       ├── main/resources/
-│       │   ├── application.yml
-│       │   ├── application-local.yml.example
-│       │   └── mapper/*.xml
-│       └── test/                    # 单元测试与真实 MySQL 集成测试
-├── frontend/                        # Vue 3 + Vite 前端工程
-│   ├── package.json / vite.config.js
+│       ├── main/
+│       │   ├── java/com/campuslostfound/
+│       │   │   ├── CampusLostFoundApplication.java
+│       │   │   ├── common/           # ApiResponse / PageResult / BusinessException / 全局异常
+│       │   │   ├── config/           # Security / Web / OpenAPI 配置
+│       │   │   ├── controller/       # 用户端与管理端控制器（17 个）
+│       │   │   ├── dto/              # 请求/响应 DTO 与查询对象
+│       │   │   ├── entity/           # 7 张表对应实体
+│       │   │   ├── enums/            # PostType / PostStatus / ClaimStatus / UserRole
+│       │   │   ├── mapper/           # MyBatis Mapper 接口
+│       │   │   ├── security/         # JwtTokenProvider / JwtAuthenticationFilter / 401/403 处理器
+│       │   │   └── service/          # Auth/User/Category/Location/Post/Claim/Notification/FileStorage/Dashboard
+│       │   └── resources/
+│       │       ├── application.yml
+│       │       ├── application-local.yml.example
+│       │       └── mapper/*.xml      # MyBatis XML
+│       │   └── static/uploads/images/ # 种子实拍图（小米充电宝、OPPO 蓝牙耳机）
+│       └── test/
+│           ├── java/com/campuslostfound/unit/         # 4 个单元测试类（24 项）
+│           ├── java/com/campuslostfound/integration/  # 6 个集成/并发测试类（26 项）
+│           └── resources/application-test.yml         # 测试库配置（不提交真实密码）
+├── frontend/                         # Vue 3 前端
+│   ├── index.html
+│   ├── vite.config.js                # /api、/uploads 代理到 8080
 │   └── src/
-│       ├── api/ components/ layouts/ router/ stores/ styles/ utils/
-│       └── views/                   # 用户端页面；admin/ 管理端页面
+│       ├── api/                      # Axios 实例与接口封装
+│       ├── components/               # BrandLogo / AuthShell / PostCard / StatusBadge
+│       ├── constants/                # 状态与类型字典（不含预置图片）
+│       ├── layouts/                  # UserLayout / AdminLayout
+│       ├── router/                   # 路由与鉴权守卫
+│       ├── stores/                   # auth / notification
+│       ├── styles/                   # 全站设计体系
+│       ├── utils/                    # 日期/文本格式化
+│       └── views/                    # 用户端 10 页 + 管理端 6 页
 ├── database/
-│   ├── schema.sql                   # 建库建表脚本
-│   ├── seed.sql                     # 模拟业务数据
-│   └── create-app-user.sql.example  # 应用账号创建示例（占位密码）
-├── docs/                            # 需求、设计、数据库、接口、测试、部署文档与截图
+│   ├── schema.sql                    # 7 张表结构与约束
+│   ├── seed.sql                      # 种子业务数据
+│   └── create-app-user.sql.example   # 最小权限应用账号创建示例
 ├── scripts/
-│   ├── init-test-db.ps1             # 重置测试库 se_train_ticket_test
-│   └── smoke-test.ps1               # 45 项接口冒烟测试
-├── environment.txt                  # 已验证环境、项目专用 MySQL 与启动步骤
-├── Updatelog.md                     # 开发过程日志
+│   ├── init-test-db.ps1              # 重置测试库 campus_lost_found_test（ASCII-only）
+│   └── smoke-test.ps1                # 130 项端到端接口冒烟（ASCII-only）
+├── docs/                             # 8 份课程设计文档 + 16 张界面截图
+├── .local/                           # 本地 MySQL 数据/日志/PID/上传目录（已忽略）
 ├── .gitignore
-└── README.md
+├── README.md
+├── environment.txt
+└── Updatelog.md
 ```
 
-## 7. 环境要求与快速开始
+---
+
+## 7. 快速开始
 
 ### 7.1 环境要求
-- JDK 17
-- Maven 3.9+（本机验证 4.0.0-rc-5）
-- Node.js 20+（本机 24.11.0）与 npm
-- MySQL 8.0（本机 8.0.43）
-- Git
 
-本机实际验证过的软件路径、项目专用 MySQL 实例初始化/启停步骤见根目录 [`environment.txt`](environment.txt)。`environment.txt` 不包含真实密码或密钥。
+- JDK 17、Maven 3.9+ / 4.x
+- Node.js 18+（实测 v24.11.0）与 npm
+- MySQL 8.0+（本项目本地实例使用端口 `3307`，可用已有 3306 实例但需同步修改配置）
+- 操作系统：Windows 11 已验证，Linux/macOS 可按相同步骤运行
 
-### 7.2 获取项目
-
-```bash
-git clone https://github.com/MengXJ0410/se-train-ticket.git
-cd se-train-ticket
-```
-
-### 7.3 初始化数据库
-
-**方式 A：使用自己的 MySQL 8.0（3306 或任意端口）**
-
-```bash
-# 1) 使用有建库/建表权限的管理员账号初始化业务库与模拟数据
-mysql -h 127.0.0.1 -P 3306 -u root -p --default-character-set=utf8mb4 --execute="source database/schema.sql"
-mysql -h 127.0.0.1 -P 3306 -u root -p --default-character-set=utf8mb4 --execute="source database/seed.sql"
-
-# 2) 参考 database/create-app-user.sql.example 创建最小权限应用账号（修改为强密码后执行）
-#    或直接让后端使用你的 MySQL 账号（不推荐在共享环境使用 root）
-```
-
-**方式 B：项目专用 MySQL 实例（本机验证方式，端口 3307，不影响已有 3306 服务）**
-
-按 `environment.txt` 第二节完成 `.local/mysql-data` 初始化、`.local/my-local.cnf` 配置并启动实例，然后执行：
+### 7.2 初始化数据库
 
 ```powershell
+# 1) 执行结构与种子数据（数据库名 campus_lost_found，账号密码见本地配置）
 $mysql = 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe'
-& $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 --execute="source D:/se-kcsj/se-train-ticket/database/schema.sql"
-& $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 --execute="source D:/se-kcsj/se-train-ticket/database/seed.sql"
+& $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 `
+  --execute="source D:/se-kcsj/se-train-ticket/database/schema.sql"
+& $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 `
+  --execute="source D:/se-kcsj/se-train-ticket/database/seed.sql"
 ```
 
-初始化后数据量：用户 5、车站 15、列车 16、发车计划 224、库存 602、订单 12、退票记录 3。`seed.sql` 的发车计划以执行当天为基准向后生成 14 天，若演示数据日期过期，重新执行 `schema.sql` 与 `seed.sql` 即可。
+> 应用账号 `lostfound_app` 需具备 `campus_lost_found` 与 `campus_lost_found_test` 权限；可参考 `database/create-app-user.sql.example` 创建最小权限账号。请将实际密码只写入未提交的 `backend/src/main/resources/application-local.yml`。
 
-### 7.4 配置并启动后端
+### 7.3 配置后端本地参数
 
 ```powershell
-cd backend
-$env:JAVA_HOME = 'C:\Java\jdk-17'   # 若默认 java 不是 17
-
-# 复制本地配置模板并填写数据库密码与至少 32 字节的 JWT 密钥
-Copy-Item src\main\resources\application-local.yml.example src\main\resources\application-local.yml
-# 编辑 application-local.yml：
-#   spring.datasource.url / username / password  （3306 用户请把端口改为 3306）
-#   app.jwt.secret                               （至少 32 字节随机字符串）
-
-# 开发方式启动
-mvn spring-boot:run
-
-# 或打包后运行
-mvn clean package -DskipTests
-java -jar target\train-ticket-backend-1.0.0.jar
+cd backend\src\main\resources
+Copy-Item application-local.yml.example application-local.yml
 ```
 
-- 后端地址：`http://localhost:8080`
-- 健康检查：`GET http://localhost:8080/api/health`
-- Swagger UI：`http://localhost:8080/swagger-ui.html`
-- `application-local.yml` 已被 `.gitignore` 忽略，**禁止提交真实数据库密码与 JWT 密钥**；未配置或密钥不足 32 字节时后端启动失败并给出明确提示。
+编辑 `application-local.yml`（**已加入 `.gitignore`，不要提交**）：
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3307/campus_lost_found?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: lostfound_app
+    password: 你的本地数据库密码
+
+app:
+  jwt:
+    secret: 至少32字节的随机字符串（可用 openssl rand -base64 48 生成）
+```
+
+### 7.4 启动后端
+
+```powershell
+$env:JAVA_HOME = 'C:\Java\jdk-17'
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+cd backend
+mvn -B clean package
+java -jar target/campus-lost-found-backend-1.0.0.jar --spring.profiles.active=local
+```
+
+- 健康检查：<http://localhost:8080/api/health> 返回 `{"code":200,"data":{"status":"UP","service":"campus-lost-found-backend",...}}`
+- Swagger UI：<http://localhost:8080/swagger-ui.html>
+- 上传目录：默认 `./uploads`（相对后端启动目录），通过 `/uploads/**` 映射访问；测试环境使用 `.local/test-uploads`。
 
 ### 7.5 启动前端
 
@@ -221,128 +400,128 @@ npm install
 npm run dev
 ```
 
-- 访问 `http://localhost:5173`（Vite 已将 `/api` 代理到 `http://localhost:8080`）；
-- 生产构建：`npm run build`，静态资源输出到 `frontend/dist`；
-- Nginx 部署与反向代理示例见 [`docs/07-部署与运行指南.md`](docs/07-部署与运行指南.md)。
-
-### 7.6 演示账号
-
-| 角色 | 用户名 | 密码 | 说明 |
-| --- | --- | --- | --- |
-| 管理员 | `admin` | `Admin@123` | 登录后默认进入管理后台 `/admin` |
-| 普通用户 | `demo` | `User@123` | 种子数据含 3 笔订单（2 已支付、1 已退票） |
-| 普通用户 | `alice`、`bob`、`charlie` | `User@123` | 用于多用户数据与权限验证 |
-
-> 演示账号仅用于本地模拟数据，公网部署前请修改密码。
-
-## 8. 测试与验证结果
-
-| 测试项 | 结果 | 说明 |
-| --- | --- | --- |
-| 后端单元测试（JUnit 5 + Mockito） | **18 / 18 通过** | JWT 令牌 5 项、退票手续费策略 8 项、查询校验 5 项 |
-| 后端接口集成测试（真实 MySQL + MockMvc） | **20 / 20 通过** | 认证权限、用户管理、车票查询、订单生命周期、管理端、并发一致性 |
-| `mvn test` 合计 | **38 / 38 通过** | `BUILD SUCCESS`，0 失败/0 错误/0 跳过 |
-| 接口冒烟测试 `scripts/smoke-test.ps1` | **45 / 45 通过** | 运行中服务 + 业务库端到端 HTTP 检查 |
-| 前端生产构建 `npm run build` | **成功** | Vite 5.4.21，页面按路由懒加载拆分 |
-| 浏览器系统功能测试 | **16 / 16 场景通过** | 用户购票-支付-退票闭环、管理端主要操作，无控制台错误 |
-
-**并发一致性专项**（真实 MySQL 事务与行锁）：20 个线程抢 5 张票，仅 5 单成功、15 单返回 409，余票为 0；同一已支付订单 10 个并发退票请求仅 1 次成功，退票记录仅 1 条，库存只恢复一次；同一订单支付与取消并发竞争恰好一个成功；最终“有效订单占用 + 可用库存 = 定员”恒等式成立。
-
-### 重新运行测试
+访问 <http://localhost:5173>。生产构建：
 
 ```powershell
-# 1) 重置测试库（脚本会自动替换数据库名为 se_train_ticket_test）
-powershell -ExecutionPolicy Bypass -File scripts/init-test-db.ps1
-
-# 2) 设置 ticket_app 的测试库密码并运行 JUnit 测试
-$env:TEST_DB_PASSWORD = '你的ticket_app密码'
-cd backend
-$env:JAVA_HOME = 'C:\Java\jdk-17'
-mvn test
-# 预期：Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
-
-# 3) 后端启动后运行接口冒烟测试（会创建临时数据；完成后可重置业务库）
-cd ..
-powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
-# 预期末行：Smoke test summary: 45 passed, 0 failed
+npm run build      # 产物在 frontend/dist
 ```
 
-完整的测试环境、用例说明、实际结果、缺陷修复与已知限制见 [`docs/06-测试报告.md`](docs/06-测试报告.md)。
+### 7.6 常用脚本
 
-## 9. 界面预览
+```powershell
+# 重置测试库 campus_lost_found_test（自动替换数据库名，生成文件在 .local/test-db）
+powershell -ExecutionPolicy Bypass -File scripts/init-test-db.ps1
 
-| 用户端首页 | 车票综合查询 |
-| --- | --- |
-| ![首页](docs/screenshots/home.jpg) | ![查询](docs/screenshots/search.jpg) |
-| **填写订单** | **模拟收银台** |
-| ![填写订单](docs/screenshots/booking.jpg) | ![收银台](docs/screenshots/payment.jpg) |
-| **订单详情（支付成功）** | **退票预览与手续费** |
-| ![订单详情](docs/screenshots/order-detail-paid.jpg) | ![退票预览](docs/screenshots/refund-dialog.jpg) |
-| **个人中心** | **管理端数据看板** |
-| ![个人中心](docs/screenshots/profile.jpg) | ![数据看板](docs/screenshots/admin-dashboard.jpg) |
+# 运行后端全部自动化测试（需先设置测试库密码，且测试库已初始化）
+$env:TEST_DB_PASSWORD = '你的lostfound_app密码'
+cd backend
+mvn -B test
 
-## 10. 软件工程文档
-
-所有文档位于 `docs/`，内容与实际实现保持一致；图表使用 Mermaid 编写，可在 GitHub、VS Code、Typora 等工具中渲染。
-
-| 文档 | 内容 |
-| --- | --- |
-| [`docs/01-需求规格说明书.md`](docs/01-需求规格说明书.md) | 可行性、角色、用例图、功能需求、业务规则、DFD 0/1 层数据流图、非功能需求、验收标准 |
-| [`docs/02-系统设计说明书.md`](docs/02-系统设计说明书.md) | 技术选型、总体架构图、功能结构图、前后端模块、安全设计、关键设计决策、部署架构 |
-| [`docs/03-详细设计说明书.md`](docs/03-详细设计说明书.md) | 核心类图、订单状态图、核心业务流程图、顺序图、库存/退款/并发算法、前端详细设计、异常处理 |
-| [`docs/04-数据库设计说明书.md`](docs/04-数据库设计说明书.md) | E-R 图、关系模式、9 张表完整数据字典、约束与索引、一致性验证 SQL、模拟数据说明 |
-| [`docs/05-接口设计文档.md`](docs/05-接口设计文档.md) | 统一约定、枚举、41 个接口总览、请求/响应示例、错误码、调用示例 |
-| [`docs/06-测试报告.md`](docs/06-测试报告.md) | 测试环境、38 项自动化测试结果、并发专项、45 项冒烟结果、16 组浏览器系统测试、缺陷记录与限制 |
-| [`docs/07-部署与运行指南.md`](docs/07-部署与运行指南.md) | 数据库初始化、配置、后端/前端启动与构建、Nginx 示例、测试命令、常见问题排查 |
-| [`docs/08-课程设计报告.md`](docs/08-课程设计报告.md) | 课程设计报告正文（摘要、需求、设计、实现、测试、总结与展望） |
-| [`environment.txt`](environment.txt) | 本机实际验证环境、项目专用 MySQL 初始化/启停、配置与常用验证命令 |
-| [`Updatelog.md`](Updatelog.md) | 按阶段记录实际开发过程、决策、验证结果与问题修复 |
-| [`docs/screenshots/`](docs/screenshots/) | 实际运行系统浏览器联调截图 |
-
-## 11. 开发过程与版本控制
-
-- 采用 Git 进行版本控制，主分支 `main` 保存稳定版本；每个主要阶段完成后使用中文简要说明提交并推送到远程仓库；
-- 提交类型遵循 Conventional Commits：`chore`、`feat`、`test`、`docs`、`fix`、`style` 等；
-- 开发过程记录见 [`Updatelog.md`](Updatelog.md)。主要提交阶段：
-  1. `chore: 初始化数据库脚本与后端基础框架`
-  2. `feat: 完成前后端核心业务与全部页面`
-  3. 测试、文档与收尾提交（详见 `git log` 与 `Updatelog.md`）
-- **敏感信息管理**：数据库密码与 JWT 密钥只存在于未提交的本地配置或环境变量中；仓库仅提供占位模板。`.gitignore` 忽略 `.local/`、`application-local.yml`、`node_modules/`、`dist/`、`target/` 等。
-
-## 12. 项目范围说明
-
-- 本项目为软件工程课程设计项目，仅用于教学实践及软件工程开发流程验证；
-- 使用本地模拟列车、车票、票价与支付数据，不接入中国铁路 12306 或真实支付平台；
-- 支付与退款均为模拟操作，不产生真实资金流转，也不会发送真实短信/邮件；
-- 按列车席别管理库存，暂不实现复杂座位分配、候补购票、改签、中途站区间售票；
-- 不引入微服务、消息队列、分布式事务等超出课程设计规模的技术；
-- 自动化测试需要可访问的 MySQL 测试库（脚本已提供）；前端 E2E 自动化未纳入仓库，浏览器联调结果记录在测试报告中。
-
-## 13. 项目信息
-
-| 项目 | 内容 |
-| --- | --- |
-| 学校 | 中国计量大学 |
-| 学院 | 信息工程学院 |
-| 课程 | 软件工程课程设计 |
-| 学年 | 2026—2027 学年第 1 学期 |
-| 项目名称 | 车票预订系统（轨行票务 RailGo） |
-| 指导教师 | 张兆娟 |
-| 课程设计时间 | 2026 年 12 月 21 日—12 月 24 日（开发与验证于 2026 年 12 月 15 日完成） |
-| 项目仓库 | [se-train-ticket](https://github.com/MengXJ0410/se-train-ticket) |
-
-## 14. 参考资料
-
-- [Spring Boot 官方文档](https://docs.spring.io/spring-boot/)
-- [Spring Security 官方文档](https://docs.spring.io/spring-security/reference/)
-- [MyBatis 官方中文文档](https://mybatis.org/mybatis-3/zh_CN/index.html)
-- [Vue 官方中文文档](https://cn.vuejs.org/)
-- [Element Plus 官方文档](https://element-plus.org/zh-CN/)
-- [Vite 官方中文文档](https://cn.vitejs.dev/)
-- [MySQL 官方文档](https://dev.mysql.com/doc/)
-- [中国铁路 12306](https://www.12306.cn/)（仅业务参考）
-- [Conventional Commits](https://www.conventionalcommits.org/zh-hans/v1.0.0/)
+# 对运行中的后端执行业务库端到端冒烟（会写入测试数据，跑完后可重新执行 schema/seed 恢复）
+powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
+```
 
 ---
 
-本项目仅用于软件工程课程设计、学习交流及教学实践，与中国铁路 12306 官方系统无关。
+## 8. 测试与验证结果
+
+### 8.1 自动化测试（50 项全部通过）
+
+| 测试类 | 类型 | 项数 | 覆盖内容 |
+| --- | --- | --- | --- |
+| `JwtTokenProviderTest` | 单元 | 5 | 令牌生成/校验/解析、篡改拒绝、异密钥拒绝、空/畸形令牌、短密钥启动失败 |
+| `PostServiceTest` | 单元 | 7 | 日期范围/排序校验、非公开详情 404、交接中/已完成不可编辑、驳回必填备注、未来时间拒绝、管理员下架不可直接重新公示 |
+| `ClaimServiceTest` | 单元 | 7 | 不可认领自己信息、重复申请 409、非公示不可认领、驳回必填备注、仅待交接可确认归还、无关用户 404、已撤销不可再撤销 |
+| `FileStorageServiceTest` | 单元 | 5 | PNG/JPG/GIF/WEBP 魔数识别、伪造图片拒绝、空文件、超 5MB、URL 与落盘校验 |
+| `AuthSecurityIntegrationTest` | 集成 | 5 | 示例账号登录与学籍字段（无邮箱）、注册/资料/改密、禁用用户与令牌失效、401/403 权限矩阵、管理端用户管理与自我保护 |
+| `PostQueryIntegrationTest` | 集成 | 4 | 公开查询仅返回公示信息、详情浏览量、关键词/类型/分类/地点/日期/排序/分页、非法参数 400、非公开信息隐藏 |
+| `PostLifecycleIntegrationTest` | 集成 | 5 | 发布→审核→通知、**公示中直接编辑换图**、驳回编辑重提、下架重公示、下架关闭待审核认领、管理员下架交接中信息取消认领、图片上传校验 |
+| `ClaimLifecycleIntegrationTest` | 集成 | 4 | 认领全闭环、自动驳回其他待审核申请、驳回/撤销/重新申请、交接中撤销恢复公示、管理端认领查询 |
+| `AdminManagementIntegrationTest` | 集成 | 4 | 分类/地点 CRUD、重名与引用保护、停用不可发布、看板统计口径与成功率、信息筛选/删除/下架通知、权限隔离 |
+| `ConcurrencyIntegrationTest` | 集成并发 | 4 | 并发重复认领仅 1 条成功；并发审核同一信息仅 1 条通过；完成 vs 撤销竞态二选一且状态一致；管理员下架 vs 通过竞态无残留待交接认领 |
+| **合计** | | **50** | `Tests run: 50, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS` |
+
+集成测试使用 `@SpringBootTest + MockMvc + @ActiveProfiles("test")`，连接真实 MySQL 测试库 `campus_lost_found_test`，经过完整 Spring Security 过滤链；并发测试通过 `CountDownLatch` 同步多线程同时发起请求，验证 MySQL 行锁与事务一致性。
+
+### 8.2 端到端接口冒烟（130 项全部通过）
+
+`scripts/smoke-test.ps1` 针对运行中的后端与干净种子业务库执行 **130 项**检查，覆盖：健康检查、公开查询与全部筛选/排序/分页/非法参数、两张种子实拍图列表展示与图片 URL 可直接访问、认证与权限、注册/资料/改密、发布→审核→驳回→编辑→公示中编辑并上传真实图片→下架/重新公示/管理员下架、认领全闭环与驳回/撤销、通知已读/全部已读、管理端看板与用户/分类/地点/信息/认领管理。实际结果：**Passed: 130, Failed: 0**。
+
+### 8.3 浏览器系统联调
+
+使用 Chromium 对最终版本逐页验证并保存 16 张截图（`docs/screenshots/`）：
+
+- 用户端：首页、登录、注册、信息大厅（前两张为真实实拍图：OPPO 蓝牙耳机、小米充电宝）、信息详情（展示实验室619小米充电宝实拍图）、发布信息、我的发布（含“编辑 / 换图”入口）、认领中心、消息通知、个人中心（孟鑫杰学籍资料，无邮箱字段）。
+- 管理端：数据看板（指标卡 + ECharts 趋势）、用户管理（姓名/学籍信息列）、信息管理（含两张实拍图缩略图）、认领记录、分类管理、地点管理（12 个地点）。
+- 联调结论：各页面数据加载正常、无控制台错误；示例账号 `1145141919810 / 123456` 登录成功，个人中心与管理员用户页均正确展示“孟鑫杰 / 男 / 大三 / 计算机科学与技术4班 / 2400303409”。
+
+---
+
+## 9. 界面预览
+
+| 用户端首页 | 信息大厅 |
+| --- | --- |
+| ![首页](docs/screenshots/home.jpg) | ![信息大厅](docs/screenshots/posts.jpg) |
+
+| 信息详情（无图占位） | 发布信息 |
+| --- | --- |
+| ![信息详情](docs/screenshots/post-detail.jpg) | ![发布信息](docs/screenshots/publish.jpg) |
+
+| 我的发布（可编辑换图） | 认领中心 |
+| --- | --- |
+| ![我的发布](docs/screenshots/my-posts.jpg) | ![认领中心](docs/screenshots/claims.jpg) |
+
+| 登录（示例账号） | 个人中心 |
+| --- | --- |
+| ![登录](docs/screenshots/login.jpg) | ![个人中心](docs/screenshots/profile.jpg) |
+
+| 管理端数据看板 | 管理端信息管理 |
+| --- | --- |
+| ![数据看板](docs/screenshots/admin-dashboard.jpg) | ![信息管理](docs/screenshots/admin-posts.jpg) |
+
+> 其余截图：`register.jpg`、`notifications.jpg`、`admin-users.jpg`、`admin-claims.jpg`、`admin-categories.jpg`、`admin-locations.jpg`。
+
+---
+
+## 10. 文档索引
+
+| 文档 | 内容 |
+| --- | --- |
+| [docs/01-需求规格说明书.md](docs/01-需求规格说明书.md) | 可行性分析、角色与用例、功能需求、业务规则、数据流图、非功能需求、验收标准 |
+| [docs/02-系统设计说明书.md](docs/02-系统设计说明书.md) | 技术选型、总体架构、模块划分、安全设计、并发与一致性设计、部署架构 |
+| [docs/03-详细设计说明书.md](docs/03-详细设计说明书.md) | 类图、状态机、核心流程图与顺序图、关键算法、前端页面与路由设计 |
+| [docs/04-数据库设计说明书.md](docs/04-数据库设计说明书.md) | E-R 图、7 张表数据字典、约束与索引、状态枚举、种子数据与校验 SQL |
+| [docs/05-接口设计文档.md](docs/05-接口设计文档.md) | 通用约定、接口总览、请求/响应示例、错误码、调用示例 |
+| [docs/06-测试报告.md](docs/06-测试报告.md) | 测试环境、50 项自动化测试、并发专项、130 项冒烟、浏览器联调、缺陷与修复、已知限制 |
+| [docs/07-部署与运行指南.md](docs/07-部署与运行指南.md) | 数据库/后端/前端部署、本地与 Nginx 生产配置、测试运行、常见问题排查 |
+| [docs/08-课程设计报告.md](docs/08-课程设计报告.md) | 课程设计报告正文（摘要、需求、设计、实现、测试、总结、参考资料） |
+
+其他根目录文件：
+
+- [`environment.txt`](environment.txt)：本机已验证环境、项目独立 MySQL 实例、启动/停止/测试命令与注意事项。
+- [`Updatelog.md`](Updatelog.md)：按时间记录的实际开发过程、选题调整、关键决策、验证结果与问题修复。
+
+---
+
+## 11. 范围说明与已知限制
+
+- 本系统为课程设计与校园公益原型，不接入真实支付、短信、邮件或第三方地图定位；通知均为站内通知。
+- 图片存储在本地磁盘 `uploads/` 目录，由后端静态资源映射提供访问；生产环境建议替换为对象存储并配置 HTTPS 与备份。
+- 种子数据仅内置用户提供的两张真实实拍图（`seed-xiaomi-powerbank-619.jpg`、`seed-oppo-earbuds-621.jpg`，位于 `backend/src/main/resources/static/uploads/images/`，打包进 jar 并映射到 `/uploads/images/**`）；其余信息未上传图片时展示统一的渐变色占位区域，发布者可在“我的发布 → 编辑 / 换图”中为公示中信息补充真实图片。
+- 管理员下架、驳回等审核操作会写入审核备注并通知发布者；被管理员下架的信息需发布者编辑修改后重新提交审核。
+- 系统不提供电子邮箱字段；如后续需要找回密码功能，可扩展短信或校园统一身份认证。
+- 仓库中不包含真实数据库密码、JWT 密钥或本地配置；`application-local.yml`、`.local/`、`.env` 均被 `.gitignore` 忽略。
+
+---
+
+## 12. 仓库信息
+
+| 项目 | 内容 |
+| --- | --- |
+| 系统名称 | 量寻失物招领（校园失物招领系统） |
+| 远程仓库 | <https://github.com/MengXJ0410/se-campus-lost-found> |
+| 主要分支 | `main` |
+| 后端入口 | `backend/src/main/java/com/campuslostfound/CampusLostFoundApplication.java` |
+| 前端入口 | `frontend/src/main.js` |
+| 数据库脚本 | `database/schema.sql`、`database/seed.sql` |
+| 测试脚本 | `scripts/init-test-db.ps1`、`scripts/smoke-test.ps1` |

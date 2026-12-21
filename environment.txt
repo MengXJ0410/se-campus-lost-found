@@ -172,8 +172,10 @@ docs/06-测试报告.md                50 项自动化 + 130 项冒烟 + 浏览�
 docs/07-部署与运行指南.md          部署步骤、Nginx 示例、测试命令、常见问题、课程设计交付清单
 docs/08-课程设计报告.md            课程设计报告正文（含课程设计基本信息）
 docs/course-design/README.md       课程设计 Word 文档说明、交付清单与组员分工
-docs/course-design/02课程设计任务书.docx   按学校模板更新的课程设计任务书（Word）
-docs/course-design/03课程设计方案.docx     按学校模板更新的课程设计方案（Word）
+docs/course-design/02课程设计任务书.docx   课程设计任务书（Word，正式一页+要求页）
+docs/course-design/03课程设计方案.docx     课程设计方案（Word，含 4 人组分工表）
+docs/course-design/07课程设计小结.doc/.docx 课程设计小结（Word，5 页）
+docs/course-design/08课程设计报告.doc/.docx 课程设计报告（Word，17 页，含 5 张界面截图）
 docs/screenshots/                  16 张最终界面截图（含两张实拍图展示）
 
 八、注意事项

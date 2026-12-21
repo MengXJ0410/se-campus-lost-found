@@ -510,8 +510,10 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
 | [docs/07-部署与运行指南.md](docs/07-部署与运行指南.md) | 数据库/后端/前端部署、本地与 Nginx 生产配置、测试运行、常见问题排查 |
 | [docs/08-课程设计报告.md](docs/08-课程设计报告.md) | 课程设计报告正文（摘要、需求、设计、实现、测试、总结、参考资料） |
 | [docs/course-design/README.md](docs/course-design/README.md) | 课程设计 Word 文档与交付清单、基本信息、组员分工 |
-| [docs/course-design/02课程设计任务书.docx](docs/course-design/02课程设计任务书.docx) | 按学校模板更新的课程设计任务书（Word） |
-| [docs/course-design/03课程设计方案.docx](docs/course-design/03课程设计方案.docx) | 按学校模板更新的课程设计方案（Word） |
+| [docs/course-design/02课程设计任务书.docx](docs/course-design/02课程设计任务书.docx) | 按学校模板更新的课程设计任务书（Word，正式一页仅含题目/内容要求/实现技术，下方要求另起一页） |
+| [docs/course-design/03课程设计方案.docx](docs/course-design/03课程设计方案.docx) | 按学校模板更新的课程设计方案（Word，含 7 张表、核心业务、测试与 4 人组分工表） |
+| [docs/course-design/07课程设计小结.doc](docs/course-design/07课程设计小结.doc) / [.docx](docs/course-design/07课程设计小结.docx) | 课程设计小结（Word，含组员实际分工表、已实现功能、实现技术步骤、测试与其他补充） |
+| [docs/course-design/08课程设计报告.doc](docs/course-design/08课程设计报告.doc) / [.docx](docs/course-design/08课程设计报告.docx) | 课程设计报告（Word，含封面、目录、7 章正文、数据流图/数据字典/测试用例与 5 张界面截图） |
 | [docs/screenshots/](docs/screenshots/) | 16 张最终界面截图（首页、信息大厅、详情、发布、认领、通知、个人中心、管理端各页） |
 
 其他根目录文件：
@@ -543,4 +545,4 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
 | 前端入口 | `frontend/src/main.js` |
 | 数据库脚本 | `database/schema.sql`、`database/seed.sql` |
 | 测试脚本 | `scripts/init-test-db.ps1`、`scripts/smoke-test.ps1` |
-| 课程设计 Word 文档 | `docs/course-design/02课程设计任务书.docx`、`docs/course-design/03课程设计方案.docx`（副本同步自 `D:\se-kcsj\Docs\`） |
+| 课程设计 Word 文档 | `docs/course-design/02课程设计任务书.docx`、`03课程设计方案.docx`、`07课程设计小结.doc/.docx`、`08课程设计报告.doc/.docx`（副本同步自 `D:\se-kcsj\Docs\`） |

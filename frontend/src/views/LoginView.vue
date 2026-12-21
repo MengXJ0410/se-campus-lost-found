@@ -1,7 +1,7 @@
 <template>
   <AuthShell
     headline="让每一件失物，都能找到回家的路"
-    description="登录青禾失物招领，发布寻物启事与失物招领信息，提交认领申请并跟踪物品交接进度。"
+    description="登录量寻失物招领，发布寻物启事与失物招领信息，提交认领申请并跟踪物品交接进度。"
   >
     <div class="auth-form-head">
       <span class="auth-form-head__eyebrow">WELCOME BACK</span>
@@ -48,8 +48,8 @@
           <span class="demo-account__info"><strong>管理员演示</strong><small>admin / Admin@123</small></span>
         </button>
         <button type="button" class="demo-account" @click="fillDemo('user')">
-          <span class="demo-account__icon">用</span>
-          <span class="demo-account__info"><strong>普通用户演示</strong><small>demo / User@123</small></span>
+          <span class="demo-account__icon">孟</span>
+          <span class="demo-account__info"><strong>示例账号 · 孟鑫杰</strong><small>1145141919810 / 123456</small></span>
         </button>
       </div>
     </div>
@@ -87,8 +87,8 @@ function fillDemo(type) {
     form.username = 'admin'
     form.password = 'Admin@123'
   } else {
-    form.username = 'demo'
-    form.password = 'User@123'
+    form.username = '1145141919810'
+    form.password = '123456'
   }
   formRef.value?.clearValidate()
 }

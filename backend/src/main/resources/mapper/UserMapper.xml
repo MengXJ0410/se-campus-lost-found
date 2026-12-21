@@ -3,7 +3,8 @@
 <mapper namespace="com.campuslostfound.mapper.UserMapper">
 
     <sql id="userColumns">
-        id, username, password, real_name, phone, email, role, status, last_login_at, created_at, updated_at
+        id, username, password, real_name, phone, gender, grade, major, class_name, student_no,
+        role, status, last_login_at, created_at, updated_at
     </sql>
 
     <select id="findById" resultType="User">
@@ -15,8 +16,10 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO sys_user (username, password, real_name, phone, email, role, status, created_at, updated_at)
-        VALUES (#{username}, #{password}, #{realName}, #{phone}, #{email}, #{role}, #{status}, NOW(), NOW())
+        INSERT INTO sys_user (username, password, real_name, phone, gender, grade, major, class_name,
+                              student_no, role, status, created_at, updated_at)
+        VALUES (#{username}, #{password}, #{realName}, #{phone}, #{gender}, #{grade}, #{major},
+                #{className}, #{studentNo}, #{role}, #{status}, NOW(), NOW())
     </insert>
 
     <update id="updateLoginTime">
@@ -25,7 +28,8 @@
 
     <update id="updateProfile">
         UPDATE sys_user
-        SET real_name = #{realName}, phone = #{phone}, email = #{email}, updated_at = NOW()
+        SET real_name = #{realName}, phone = #{phone}, gender = #{gender}, grade = #{grade},
+            major = #{major}, class_name = #{className}, student_no = #{studentNo}, updated_at = NOW()
         WHERE id = #{id}
     </update>
 
@@ -39,7 +43,7 @@
                 AND (username LIKE CONCAT('%', #{keyword}, '%')
                 OR real_name LIKE CONCAT('%', #{keyword}, '%')
                 OR phone LIKE CONCAT('%', #{keyword}, '%')
-                OR email LIKE CONCAT('%', #{keyword}, '%'))
+                OR student_no LIKE CONCAT('%', #{keyword}, '%'))
             </if>
             <if test="role != null">
                 AND role = #{role}
@@ -65,7 +69,8 @@
 
     <update id="updateByAdmin">
         UPDATE sys_user
-        SET real_name = #{realName}, phone = #{phone}, email = #{email},
+        SET real_name = #{realName}, phone = #{phone}, gender = #{gender}, grade = #{grade},
+            major = #{major}, class_name = #{className}, student_no = #{studentNo},
             role = #{role}, status = #{status}, updated_at = NOW()
         WHERE id = #{id}
     </update>

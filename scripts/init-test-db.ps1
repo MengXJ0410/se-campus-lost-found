@@ -6,7 +6,7 @@ param(
     [string]$Password = ""
 )
 
-# Re-initialize the automated test database se_train_ticket_test with schema.sql + seed.sql.
+# Re-initialize the automated test database campus_lost_found_test with schema.sql + seed.sql.
 # Only the database name is replaced; generated SQL files are stored in .local/test-db (ignored by git).
 # NOTE: keep this script ASCII-only so Windows PowerShell 5.1 parses it correctly without a BOM.
 
@@ -31,7 +31,7 @@ New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 function Convert-SqlForTestDb([string]$sourcePath, [string]$targetPath) {
     if (-not (Test-Path $sourcePath)) { throw "SQL file not found: $sourcePath" }
     $content = Get-Content $sourcePath -Raw -Encoding UTF8
-    $content = $content -replace 'se_train_ticket(?!_test)', 'se_train_ticket_test'
+    $content = $content -replace 'campus_lost_found(?!_test)', 'campus_lost_found_test'
     Set-Content -Path $targetPath -Value $content -Encoding UTF8
     return $targetPath.Replace('\', '/')
 }
@@ -47,16 +47,16 @@ if ($Password) {
 }
 
 try {
-    Write-Host "Initializing test database se_train_ticket_test ($DbHost`:$Port) ..."
+    Write-Host "Initializing test database campus_lost_found_test ($DbHost`:$Port) ..."
     & $MysqlExe @mysqlArgs "--execute=source $schemaTest"
     if ($LASTEXITCODE -ne 0) { throw "Failed to execute test schema script (exit code $LASTEXITCODE)" }
     & $MysqlExe @mysqlArgs "--execute=source $seedTest"
     if ($LASTEXITCODE -ne 0) { throw "Failed to execute test seed script (exit code $LASTEXITCODE)" }
 
-    $checkSql = "SELECT (SELECT COUNT(*) FROM sys_user) AS users, (SELECT COUNT(*) FROM train_schedule) AS schedules, (SELECT COUNT(*) FROM ticket_order) AS orders;"
-    & $MysqlExe @mysqlArgs "--database=se_train_ticket_test" "--execute=$checkSql"
+    $checkSql = "SELECT (SELECT COUNT(*) FROM sys_user) AS users, (SELECT COUNT(*) FROM category) AS categories, (SELECT COUNT(*) FROM campus_location) AS locations, (SELECT COUNT(*) FROM item_post) AS posts, (SELECT COUNT(*) FROM claim_application) AS claims;"
+    & $MysqlExe @mysqlArgs "--database=campus_lost_found_test" "--execute=$checkSql"
     if ($LASTEXITCODE -ne 0) { throw "Test database verification failed" }
-    Write-Host "Test database se_train_ticket_test initialized."
+    Write-Host "Test database campus_lost_found_test initialized."
 } finally {
     Remove-Item Env:MYSQL_PWD -ErrorAction SilentlyContinue
 }

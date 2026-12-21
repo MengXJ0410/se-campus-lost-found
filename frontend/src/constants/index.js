@@ -33,5 +33,3 @@ export const NOTIFICATION_TYPE_MAP = {
   POST_OFF_SHELF: { label: '违规下架', tone: 'rejected' },
   POST_CLOSED: { label: '信息关闭', tone: 'muted' }
 }
-
-export const DEFAULT_POST_IMAGE = '/seed/default.svg'

@@ -8,7 +8,7 @@
     </sql>
 
     <sql id="responseColumns">
-        cl.id, cl.claim_no, cl.post_id, p.post_type, p.title AS post_title, p.cover_image AS post_cover_image,
+        cl.id, cl.claim_no, cl.post_id, p.post_type, p.status AS post_status, p.title AS post_title, p.cover_image AS post_cover_image,
         c.name AS category_name, l.name AS location_name, p.place_detail, p.event_time,
         cl.publisher_id, pu.username AS publisher_username, pu.real_name AS publisher_real_name,
         cl.claimant_id, cu.username AS claimant_username, cu.real_name AS claimant_real_name,

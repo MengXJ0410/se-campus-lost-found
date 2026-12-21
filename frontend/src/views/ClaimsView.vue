@@ -79,7 +79,8 @@
             <div class="claim-card__body">
               <div class="claim-post" :class="{ 'is-clickable': canViewPost(claim) }" @click="viewPost(claim)">
                 <div class="claim-post__cover">
-                  <img :src="claim.postCoverImage || DEFAULT_POST_IMAGE" :alt="claim.postTitle" @error="onImageError" />
+                  <img v-if="claim.postCoverImage && !brokenCovers.has(claim.postCoverImage)" :src="claim.postCoverImage" :alt="claim.postTitle" @error="markBroken(claim.postCoverImage)" />
+                  <div v-else class="claim-post__noimg"><el-icon><Picture /></el-icon></div>
                 </div>
                 <div class="claim-post__info">
                   <div class="claim-post__badges">
@@ -210,6 +211,7 @@ import {
   InfoFilled,
   Location,
   Phone,
+  Picture,
   Right,
   Search,
   Tickets,
@@ -217,7 +219,6 @@ import {
 } from '@element-plus/icons-vue'
 import { claimApi } from '@/api'
 import StatusBadge from '@/components/StatusBadge.vue'
-import { DEFAULT_POST_IMAGE } from '@/constants'
 import { useNotificationStore } from '@/stores/notification'
 import { formatDateTime } from '@/utils/format'
 
@@ -285,8 +286,10 @@ function canViewPost(claim) {
   return ['PUBLISHED', 'RESERVED', 'COMPLETED'].includes(claim.postStatus)
 }
 
-function onImageError(event) {
-  if (event?.target) event.target.src = DEFAULT_POST_IMAGE
+const brokenCovers = reactive(new Set())
+
+function markBroken(url) {
+  if (url) brokenCovers.add(url)
 }
 
 function remarkTitle(claim) {
@@ -663,6 +666,16 @@ watch(
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.claim-post__noimg {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #8aa3b8;
+  font-size: 30px;
+  background: linear-gradient(140deg, #e8f3f2 0%, #edf2fa 100%);
 }
 
 .claim-post__info {

@@ -64,13 +64,13 @@
                 查看详情
               </el-button>
               <el-button
-                v-if="['PENDING_REVIEW', 'REJECTED', 'OFF_SHELF'].includes(post.status)"
+                v-if="['PENDING_REVIEW', 'REJECTED', 'OFF_SHELF', 'PUBLISHED'].includes(post.status)"
                 size="small"
                 type="primary"
                 plain
                 @click="router.push({ name: 'postEdit', params: { postId: post.id } })"
               >
-                编辑
+                {{ post.status === 'PUBLISHED' ? '编辑 / 换图' : '编辑' }}
               </el-button>
               <el-button
                 v-if="post.status === 'PUBLISHED'"

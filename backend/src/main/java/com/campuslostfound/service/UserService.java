@@ -35,7 +35,8 @@ public class UserService {
     public UserProfileResponse updateProfile(Long userId, UpdateProfileRequest request) {
         requireUser(userId);
         userMapper.updateProfile(userId, request.getRealName().trim(), normalize(request.getPhone()),
-                normalize(request.getEmail()));
+                normalize(request.getGender()), normalize(request.getGrade()),
+                normalize(request.getMajor()), normalize(request.getClassName()), normalize(request.getStudentNo()));
         return UserProfileResponse.from(requireUser(userId));
     }
 
@@ -76,7 +77,11 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRealName(request.getRealName().trim());
         user.setPhone(normalize(request.getPhone()));
-        user.setEmail(normalize(request.getEmail()));
+        user.setGender(normalize(request.getGender()));
+        user.setGrade(normalize(request.getGrade()));
+        user.setMajor(normalize(request.getMajor()));
+        user.setClassName(normalize(request.getClassName()));
+        user.setStudentNo(normalize(request.getStudentNo()));
         user.setRole(request.getRole());
         user.setStatus(request.getStatus());
         userMapper.insert(user);
@@ -98,7 +103,11 @@ public class UserService {
         }
         target.setRealName(request.getRealName().trim());
         target.setPhone(normalize(request.getPhone()));
-        target.setEmail(normalize(request.getEmail()));
+        target.setGender(normalize(request.getGender()));
+        target.setGrade(normalize(request.getGrade()));
+        target.setMajor(normalize(request.getMajor()));
+        target.setClassName(normalize(request.getClassName()));
+        target.setStudentNo(normalize(request.getStudentNo()));
         target.setRole(request.getRole());
         target.setStatus(request.getStatus());
         userMapper.updateByAdmin(target);

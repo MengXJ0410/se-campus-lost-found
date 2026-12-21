@@ -1,5 +1,5 @@
 <template>
-  <router-link :to="to" class="brand" :class="{ 'brand--light': light }" aria-label="青禾失物招领首页">
+  <router-link :to="to" class="brand" :class="{ 'brand--light': light }" aria-label="量寻失物招领首页">
     <span class="brand__mark">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1c0 5.4 7.1 11.3 7.1 11.3s7.1-5.9 7.1-11.3A7.1 7.1 0 0 0 12 2.6Z" fill="currentColor" />
@@ -8,8 +8,8 @@
       </svg>
     </span>
     <span class="brand__text">
-      <strong>青禾失物招领</strong>
-      <small>QINGHE LOST &amp; FOUND</small>
+      <strong>量寻失物招领</strong>
+      <small>LIANGXUN LOST &amp; FOUND</small>
     </span>
   </router-link>
 </template>

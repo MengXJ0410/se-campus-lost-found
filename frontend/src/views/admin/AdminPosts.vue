@@ -40,7 +40,8 @@
           <template #default="{ row }">
             <div class="post-cell">
               <div class="post-cell__cover" @click="openDetail(row)">
-                <img :src="row.coverImage || DEFAULT_POST_IMAGE" :alt="row.title" @error="onImageError" />
+                <img v-if="row.coverImage && !brokenImages.has(row.coverImage)" :src="row.coverImage" :alt="row.title" @error="markBroken(row.coverImage)" />
+                <div v-else class="post-cell__noimg"><el-icon><Picture /></el-icon></div>
               </div>
               <div class="cell-stack post-cell__info">
                 <div class="post-cell__title-line">
@@ -118,7 +119,8 @@
       <div v-if="detailPost" class="detail-dialog">
         <div class="detail-dialog__top">
           <div class="detail-dialog__cover">
-            <img :src="detailPost.coverImage || DEFAULT_POST_IMAGE" :alt="detailPost.title" @error="onImageError" />
+            <img v-if="detailPost.coverImage && !brokenImages.has(detailPost.coverImage)" :src="detailPost.coverImage" :alt="detailPost.title" @error="markBroken(detailPost.coverImage)" />
+            <div v-else class="detail-dialog__noimg"><el-icon :size="38"><Picture /></el-icon><span>发布者暂未上传图片</span></div>
           </div>
           <div class="detail-dialog__info">
             <div class="detail-dialog__badges">
@@ -144,8 +146,8 @@
           <strong>审核 / 下架备注</strong>
           <p>{{ detailPost.auditRemark }}</p>
         </div>
-        <div v-if="detailPost.images && detailPost.images.length" class="detail-dialog__images">
-          <img v-for="img in detailPost.images" :key="img.id" :src="img.imageUrl" :alt="detailPost.title" @error="onImageError" />
+        <div v-if="detailImages.length" class="detail-dialog__images">
+          <img v-for="img in detailImages" :key="img.id" :src="img.imageUrl" :alt="detailPost.title" @error="markBroken(img.imageUrl)" />
         </div>
       </div>
     </el-dialog>
@@ -197,12 +199,12 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { InfoFilled, Search, Warning } from '@element-plus/icons-vue'
+import { InfoFilled, Picture, Search, Warning } from '@element-plus/icons-vue'
 import { adminApi, categoryApi } from '@/api'
 import StatusBadge from '@/components/StatusBadge.vue'
-import { DEFAULT_POST_IMAGE, POST_STATUS, POST_TYPES } from '@/constants'
+import { POST_STATUS, POST_TYPES } from '@/constants'
 import { formatDateTime } from '@/utils/format'
 
 const loading = ref(false)
@@ -220,9 +222,14 @@ const rejectRemark = ref('')
 const offShelfRemark = ref('')
 const actionTarget = ref(null)
 const acting = ref(false)
+const brokenImages = reactive(new Set())
 
-function onImageError(event) {
-  if (event?.target) event.target.src = DEFAULT_POST_IMAGE
+const detailImages = computed(() =>
+  (detailPost.value?.images || []).filter((img) => img.imageUrl && !brokenImages.has(img.imageUrl))
+)
+
+function markBroken(url) {
+  if (url) brokenImages.add(url)
 }
 
 async function loadCategories() {
@@ -404,6 +411,16 @@ onMounted(() => {
   display: block;
 }
 
+.post-cell__noimg {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #8aa3b8;
+  font-size: 22px;
+  background: linear-gradient(140deg, #e8f3f2 0%, #edf2fa 100%);
+}
+
 .post-cell__info {
   flex: 1;
   min-width: 0;
@@ -469,6 +486,19 @@ onMounted(() => {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.detail-dialog__noimg {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #7f99ae;
+  font-size: 12.5px;
+  background: linear-gradient(140deg, #e8f3f2 0%, #edf2fa 100%);
 }
 
 .detail-dialog__info {

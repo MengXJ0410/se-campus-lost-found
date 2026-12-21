@@ -100,16 +100,21 @@ public class ClaimService {
 
     @Transactional(rollbackFor = Exception.class)
     public ClaimResponse approve(Long publisherId, Long claimId, ClaimReviewRequest request) {
-        ClaimApplication claim = claimMapper.findByIdForUpdate(claimId);
+        // 统一加锁顺序：先锁信息（item_post），再锁认领申请，避免并发审核/下架时产生死锁
+        ClaimApplication claim = claimMapper.findById(claimId);
+        if (claim == null || !publisherId.equals(claim.getPublisherId())) {
+            throw BusinessException.notFound("认领申请不存在");
+        }
+        ItemPost post = postMapper.findByIdForUpdate(claim.getPostId());
+        if (post == null || !publisherId.equals(post.getPublisherId())) {
+            throw BusinessException.notFound("信息不存在");
+        }
+        claim = claimMapper.findByIdForUpdate(claimId);
         if (claim == null || !publisherId.equals(claim.getPublisherId())) {
             throw BusinessException.notFound("认领申请不存在");
         }
         if (claim.getStatus() != ClaimStatus.PENDING) {
             throw BusinessException.conflict("该认领申请已处理，请勿重复操作");
-        }
-        ItemPost post = postMapper.findByIdForUpdate(claim.getPostId());
-        if (post == null || !publisherId.equals(post.getPublisherId())) {
-            throw BusinessException.notFound("信息不存在");
         }
         if (post.getStatus() != PostStatus.PUBLISHED) {
             throw BusinessException.conflict("该信息当前不在公示中，无法通过认领申请");
@@ -140,7 +145,12 @@ public class ClaimService {
 
     @Transactional(rollbackFor = Exception.class)
     public ClaimResponse reject(Long publisherId, Long claimId, ClaimReviewRequest request) {
-        ClaimApplication claim = claimMapper.findByIdForUpdate(claimId);
+        ClaimApplication claim = claimMapper.findById(claimId);
+        if (claim == null || !publisherId.equals(claim.getPublisherId())) {
+            throw BusinessException.notFound("认领申请不存在");
+        }
+        ItemPost post = postMapper.findByIdForUpdate(claim.getPostId());
+        claim = claimMapper.findByIdForUpdate(claimId);
         if (claim == null || !publisherId.equals(claim.getPublisherId())) {
             throw BusinessException.notFound("认领申请不存在");
         }
@@ -156,7 +166,6 @@ public class ClaimService {
         if (updated == 0) {
             throw BusinessException.conflict("认领申请状态已发生变化，请刷新后重试");
         }
-        ItemPost post = postMapper.findById(claim.getPostId());
         String title = post == null ? "认领信息" : post.getTitle();
         notificationService.notify(claim.getClaimantId(), "CLAIM_REJECTED", "认领申请未通过",
                 "很遗憾，你对《" + title + "》的认领申请未通过：" + remark, "CLAIM", claimId);
@@ -165,7 +174,12 @@ public class ClaimService {
 
     @Transactional(rollbackFor = Exception.class)
     public ClaimResponse cancel(Long claimantId, Long claimId, ClaimCancelRequest request) {
-        ClaimApplication claim = claimMapper.findByIdForUpdate(claimId);
+        ClaimApplication claim = claimMapper.findById(claimId);
+        if (claim == null || !claimantId.equals(claim.getClaimantId())) {
+            throw BusinessException.notFound("认领申请不存在");
+        }
+        ItemPost post = postMapper.findByIdForUpdate(claim.getPostId());
+        claim = claimMapper.findByIdForUpdate(claimId);
         if (claim == null || !claimantId.equals(claim.getClaimantId())) {
             throw BusinessException.notFound("认领申请不存在");
         }
@@ -173,7 +187,6 @@ public class ClaimService {
             throw BusinessException.conflict("当前状态的认领申请不可撤销");
         }
         boolean wasApproved = claim.getStatus() == ClaimStatus.APPROVED;
-        ItemPost post = postMapper.findByIdForUpdate(claim.getPostId());
         LocalDateTime now = LocalDateTime.now();
         String reason = normalize(request == null ? null : request.getReason());
         if (reason == null) {
@@ -199,14 +212,18 @@ public class ClaimService {
 
     @Transactional(rollbackFor = Exception.class)
     public ClaimResponse complete(Long publisherId, Long claimId, ClaimCompleteRequest request) {
-        ClaimApplication claim = claimMapper.findByIdForUpdate(claimId);
+        ClaimApplication claim = claimMapper.findById(claimId);
+        if (claim == null || !publisherId.equals(claim.getPublisherId())) {
+            throw BusinessException.notFound("认领申请不存在");
+        }
+        ItemPost post = postMapper.findByIdForUpdate(claim.getPostId());
+        claim = claimMapper.findByIdForUpdate(claimId);
         if (claim == null || !publisherId.equals(claim.getPublisherId())) {
             throw BusinessException.notFound("认领申请不存在");
         }
         if (claim.getStatus() != ClaimStatus.APPROVED) {
             throw BusinessException.conflict("仅已通过审核且待交接的认领申请可以确认归还");
         }
-        ItemPost post = postMapper.findByIdForUpdate(claim.getPostId());
         LocalDateTime now = LocalDateTime.now();
         String remark = normalize(request == null ? null : request.getHandoverRemark());
         int updated = claimMapper.complete(claimId, publisherId, remark, now);
@@ -219,7 +236,7 @@ public class ClaimService {
         }
         notificationService.notify(claim.getClaimantId(), "HANDOVER_COMPLETED", "物品交接已完成",
                 "你针对《" + title + "》的认领已确认归还" + (remark == null ? "" : "，交接备注：" + remark)
-                        + "。感谢使用青禾失物招领，愿你妥善保管好每一件物品。", "CLAIM", claimId);
+                        + "。感谢使用量寻失物招领，愿你妥善保管好每一件物品。", "CLAIM", claimId);
         return claimMapper.findResponseById(claimId);
     }
 

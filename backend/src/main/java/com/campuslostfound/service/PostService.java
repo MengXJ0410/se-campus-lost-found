@@ -119,13 +119,15 @@ public class PostService {
         if (post == null || !userId.equals(post.getPublisherId())) {
             throw BusinessException.notFound("信息不存在");
         }
-        if (post.getStatus() == PostStatus.PUBLISHED || post.getStatus() == PostStatus.RESERVED
-                || post.getStatus() == PostStatus.COMPLETED) {
-            throw BusinessException.conflict("公示中、交接中或已完成的信息不能直接编辑，请先下架后再修改");
+        if (post.getStatus() == PostStatus.RESERVED || post.getStatus() == PostStatus.COMPLETED) {
+            throw BusinessException.conflict("交接中或已完成的信息不能编辑");
         }
         List<String> images = validateAndGetImages(request);
         applyRequest(post, request, images);
-        post.setStatus(PostStatus.PENDING_REVIEW);
+        // 公示中的信息允许发布者直接修改（如替换真实图片）并立即生效；其余可编辑状态修改后需重新提交审核
+        if (post.getStatus() != PostStatus.PUBLISHED) {
+            post.setStatus(PostStatus.PENDING_REVIEW);
+        }
         post.setAuditRemark(null);
         postMapper.update(post);
         imageMapper.deleteByPostId(id);

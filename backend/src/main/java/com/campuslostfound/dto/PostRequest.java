@@ -37,6 +37,6 @@ public class PostRequest {
     private LocalDateTime eventTime;
 
     @Size(max = 5, message = "最多上传 5 张图片")
-    private List<@Pattern(regexp = "^(/uploads/images/[A-Za-z0-9._-]+|/seed/[A-Za-z0-9._-]+|https?://[^\\s]+)$",
+    private List<@Pattern(regexp = "^(/uploads/images/[A-Za-z0-9._-]+|https?://[^\\s]+)$",
             message = "图片地址格式不合法") String> imageUrls;
 }

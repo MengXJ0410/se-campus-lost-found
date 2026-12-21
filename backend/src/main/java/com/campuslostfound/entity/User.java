@@ -14,7 +14,11 @@ public class User {
     private String password;
     private String realName;
     private String phone;
-    private String email;
+    private String gender;
+    private String grade;
+    private String major;
+    private String className;
+    private String studentNo;
     private UserRole role;
     private Integer status;
     private LocalDateTime lastLoginAt;

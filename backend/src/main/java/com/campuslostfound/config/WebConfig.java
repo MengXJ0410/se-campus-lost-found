@@ -25,6 +25,8 @@ public class WebConfig implements WebMvcConfigurer {
         if (!location.endsWith("/")) {
             location += "/";
         }
-        registry.addResourceHandler("/uploads/**").addResourceLocations(location);
+        // 优先读取本地运行时上传目录；找不到时回退到打包在 jar 内的种子实拍图（classpath:/static/uploads/）
+        registry.addResourceHandler("/uploads/**")
+                .addResourceLocations(location, "classpath:/static/uploads/");
     }
 }

@@ -13,7 +13,7 @@
     <div class="filter-card">
       <div class="filter-item">
         <label>关键词</label>
-        <el-input v-model="query.keyword" placeholder="用户名 / 姓名 / 手机 / 邮箱" clearable :prefix-icon="Search" @keyup.enter="search" />
+        <el-input v-model="query.keyword" placeholder="用户名 / 姓名 / 手机 / 学号 / 专业" clearable :prefix-icon="Search" @keyup.enter="search" />
       </div>
       <div class="filter-item">
         <label>角色</label>
@@ -47,12 +47,21 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="realName" label="真实姓名" min-width="96" />
-        <el-table-column label="联系方式" min-width="180">
+        <el-table-column label="姓名 / 学籍信息" min-width="146">
+          <template #default="{ row }">
+            <div class="cell-stack">
+              <span class="cell-title">{{ row.realName }}</span>
+              <span class="cell-sub">{{ [row.gender, row.grade].filter(Boolean).join(' · ') || '未填写性别年级' }}</span>
+              <span class="cell-sub">{{ row.major ? `${row.major}${row.className || ''}` : '未填写专业班级' }}</span>
+              <span class="cell-sub">{{ row.studentNo ? `学号 ${row.studentNo}` : '未填写学号' }}</span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="联系方式" min-width="120">
           <template #default="{ row }">
             <div class="cell-stack">
               <span>{{ row.phone || '—' }}</span>
-              <span class="cell-sub">{{ row.email || '未填写邮箱' }}</span>
+              <span class="cell-sub">UID {{ row.id }}</span>
             </div>
           </template>
         </el-table-column>
@@ -123,8 +132,24 @@
           <el-form-item label="手机号码" prop="phone">
             <el-input v-model="form.phone" placeholder="选填，11 位手机号" maxlength="11" />
           </el-form-item>
-          <el-form-item label="电子邮箱" prop="email">
-            <el-input v-model="form.email" placeholder="选填，常用邮箱" maxlength="100" />
+          <el-form-item label="性别" prop="gender">
+            <el-select v-model="form.gender" placeholder="选填" clearable style="width: 100%">
+              <el-option label="男" value="男" />
+              <el-option label="女" value="女" />
+              <el-option label="保密" value="保密" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="年级" prop="grade">
+            <el-input v-model="form.grade" placeholder="如 大三" maxlength="20" />
+          </el-form-item>
+          <el-form-item label="专业" prop="major">
+            <el-input v-model="form.major" placeholder="如 计算机科学与技术" maxlength="50" />
+          </el-form-item>
+          <el-form-item label="班级" prop="className">
+            <el-input v-model="form.className" placeholder="如 4班" maxlength="20" />
+          </el-form-item>
+          <el-form-item label="学号" prop="studentNo">
+            <el-input v-model="form.studentNo" placeholder="选填，4-20 位字母或数字" maxlength="20" />
           </el-form-item>
           <el-form-item label="角色" prop="role">
             <el-select v-model="form.role" :disabled="isSelfEdit" style="width: 100%">
@@ -201,7 +226,11 @@ const form = reactive({
   password: '',
   realName: '',
   phone: '',
-  email: '',
+  gender: '',
+  grade: '',
+  major: '',
+  className: '',
+  studentNo: '',
   role: 'USER',
   status: 1
 })
@@ -226,8 +255,8 @@ const formRules = computed(() => ({
       ]
     : [],
   realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
-  phone: [{ pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确', trigger: 'blur' }],
-  email: [{ type: 'email', message: '邮箱格式不正确', trigger: 'blur' }],
+  phone: [{ pattern: /^$|^1[3-9]\d{9}$/, message: '手机号格式不正确', trigger: 'blur' }],
+  studentNo: [{ pattern: /^$|^[A-Za-z0-9]{4,20}$/, message: '学号须为 4-20 位字母或数字', trigger: 'blur' }],
   role: [{ required: true, message: '请选择角色', trigger: 'change' }]
 }))
 
@@ -300,7 +329,11 @@ function resetFormFields() {
     password: '',
     realName: '',
     phone: '',
-    email: '',
+    gender: '',
+    grade: '',
+    major: '',
+    className: '',
+    studentNo: '',
     role: 'USER',
     status: 1
   })
@@ -321,7 +354,11 @@ function openEdit(row) {
     password: '',
     realName: row.realName,
     phone: row.phone || '',
-    email: row.email || '',
+    gender: row.gender || '',
+    grade: row.grade || '',
+    major: row.major || '',
+    className: row.className || '',
+    studentNo: row.studentNo || '',
     role: row.role,
     status: row.status
   })
@@ -341,7 +378,11 @@ async function submitForm() {
     const base = {
       realName: form.realName.trim(),
       phone: form.phone.trim() || undefined,
-      email: form.email.trim() || undefined
+      gender: form.gender || undefined,
+      grade: form.grade.trim() || undefined,
+      major: form.major.trim() || undefined,
+      className: form.className.trim() || undefined,
+      studentNo: form.studentNo.trim() || undefined
     }
     if (dialogMode.value === 'create') {
       await adminApi.createUser({

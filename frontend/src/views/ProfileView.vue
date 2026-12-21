@@ -36,12 +36,20 @@
               <dd>{{ formatDateTime(profile.lastLoginAt) }}</dd>
             </div>
             <div>
-              <dt><el-icon><Iphone /></el-icon>绑定手机</dt>
-              <dd>{{ profile.phone || '未填写' }}</dd>
+              <dt><el-icon><User /></el-icon>性别 / 年级</dt>
+              <dd>{{ profile.gender || '未填写' }} · {{ profile.grade || '未填写' }}</dd>
             </div>
             <div>
-              <dt><el-icon><Message /></el-icon>电子邮箱</dt>
-              <dd>{{ profile.email || '未填写' }}</dd>
+              <dt><el-icon><Postcard /></el-icon>专业班级</dt>
+              <dd>{{ profile.major ? `${profile.major}${profile.className || ''}` : '未填写' }}</dd>
+            </div>
+            <div>
+              <dt><el-icon><Postcard /></el-icon>学号</dt>
+              <dd>{{ profile.studentNo || '未填写' }}</dd>
+            </div>
+            <div>
+              <dt><el-icon><Iphone /></el-icon>绑定手机</dt>
+              <dd>{{ profile.phone || '未填写' }}</dd>
             </div>
           </dl>
 
@@ -75,8 +83,24 @@
                 <el-form-item label="手机号码" prop="phone">
                   <el-input v-model="profileForm.phone" size="large" maxlength="11" placeholder="请输入 11 位手机号码" :prefix-icon="Iphone" clearable />
                 </el-form-item>
-                <el-form-item label="电子邮箱" prop="email">
-                  <el-input v-model="profileForm.email" size="large" maxlength="100" placeholder="请输入常用邮箱" :prefix-icon="Message" clearable />
+                <el-form-item label="性别" prop="gender">
+                  <el-select v-model="profileForm.gender" size="large" placeholder="请选择性别" clearable style="width: 100%">
+                    <el-option label="男" value="男" />
+                    <el-option label="女" value="女" />
+                    <el-option label="保密" value="保密" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="年级" prop="grade">
+                  <el-input v-model="profileForm.grade" size="large" maxlength="20" placeholder="如 大一 / 大三 / 研一" clearable />
+                </el-form-item>
+                <el-form-item label="专业" prop="major">
+                  <el-input v-model="profileForm.major" size="large" maxlength="50" placeholder="如 计算机科学与技术" clearable />
+                </el-form-item>
+                <el-form-item label="班级" prop="className">
+                  <el-input v-model="profileForm.className" size="large" maxlength="20" placeholder="如 4班" clearable />
+                </el-form-item>
+                <el-form-item label="学号" prop="studentNo">
+                  <el-input v-model="profileForm.studentNo" size="large" maxlength="20" placeholder="请输入学号" clearable />
                 </el-form-item>
               </div>
               <div class="form-actions">
@@ -128,7 +152,6 @@ import {
   Clock,
   Iphone,
   Lock,
-  Message,
   Postcard,
   User
 } from '@element-plus/icons-vue'
@@ -149,7 +172,11 @@ const profile = reactive({
   username: '',
   realName: '',
   phone: '',
-  email: '',
+  gender: '',
+  grade: '',
+  major: '',
+  className: '',
+  studentNo: '',
   role: 'USER',
   lastLoginAt: null,
   createdAt: null
@@ -159,7 +186,11 @@ const profileForm = reactive({
   username: '',
   realName: '',
   phone: '',
-  email: ''
+  gender: '',
+  grade: '',
+  major: '',
+  className: '',
+  studentNo: ''
 })
 
 const passwordForm = reactive({
@@ -175,8 +206,8 @@ const profileRules = {
     { required: true, message: '请输入真实姓名', trigger: 'blur' },
     { max: 50, message: '真实姓名不能超过 50 个字符', trigger: 'blur' }
   ],
-  phone: [{ pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确', trigger: 'blur' }],
-  email: [{ type: 'email', message: '邮箱格式不正确', trigger: 'blur' }]
+  phone: [{ pattern: /^$|^1[3-9]\d{9}$/, message: '手机号格式不正确', trigger: 'blur' }],
+  studentNo: [{ pattern: /^$|^[A-Za-z0-9]{4,20}$/, message: '学号须为 4-20 位字母或数字', trigger: 'blur' }]
 }
 
 const validateConfirmPassword = (rule, value, callback) => {
@@ -206,7 +237,11 @@ function fillProfile(user) {
     username: user.username,
     realName: user.realName,
     phone: user.phone || '',
-    email: user.email || '',
+    gender: user.gender || '',
+    grade: user.grade || '',
+    major: user.major || '',
+    className: user.className || '',
+    studentNo: user.studentNo || '',
     role: user.role,
     lastLoginAt: user.lastLoginAt,
     createdAt: user.createdAt
@@ -214,13 +249,21 @@ function fillProfile(user) {
   profileForm.username = user.username
   profileForm.realName = user.realName
   profileForm.phone = user.phone || ''
-  profileForm.email = user.email || ''
+  profileForm.gender = user.gender || ''
+  profileForm.grade = user.grade || ''
+  profileForm.major = user.major || ''
+  profileForm.className = user.className || ''
+  profileForm.studentNo = user.studentNo || ''
 }
 
 function resetProfile() {
   profileForm.realName = profile.realName
   profileForm.phone = profile.phone || ''
-  profileForm.email = profile.email || ''
+  profileForm.gender = profile.gender || ''
+  profileForm.grade = profile.grade || ''
+  profileForm.major = profile.major || ''
+  profileForm.className = profile.className || ''
+  profileForm.studentNo = profile.studentNo || ''
   profileFormRef.value?.clearValidate()
 }
 
@@ -249,7 +292,11 @@ async function saveProfile() {
     const user = await userApi.updateProfile({
       realName: profileForm.realName.trim(),
       phone: profileForm.phone.trim() || undefined,
-      email: profileForm.email.trim() || undefined
+      gender: profileForm.gender || undefined,
+      grade: profileForm.grade.trim() || undefined,
+      major: profileForm.major.trim() || undefined,
+      className: profileForm.className.trim() || undefined,
+      studentNo: profileForm.studentNo.trim() || undefined
     })
     auth.updateUser(user)
     fillProfile(user)

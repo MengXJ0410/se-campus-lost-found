@@ -21,7 +21,7 @@
           <div>
             <span class="section-heading__eyebrow">{{ isEdit ? 'EDIT POST' : 'PUBLISH' }}</span>
             <h1>{{ isEdit ? '编辑寻物 / 招领信息' : '发布寻物启事 / 失物招领' }}</h1>
-            <p>{{ isEdit ? '修改后将重新提交管理员审核，审核通过后再次公示。' : '请尽量完整地填写物品特征、时间与地点，信息提交后需经管理员审核才会公示。' }}</p>
+            <p>{{ isEdit ? (isEditingPublished ? '该信息正在公示中，修改保存后立即生效，无需重新审核；你可以随时替换为真实物品图片。' : '修改后将重新提交管理员审核，审核通过后再次公示。') : '请尽量完整地填写物品特征、时间与地点，信息提交后需经管理员审核才会公示。' }}</p>
           </div>
         </div>
 
@@ -142,7 +142,7 @@
             <div class="form-footer">
               <el-button size="large" @click="router.push({ name: 'myPosts' })">取消</el-button>
               <el-button type="primary" size="large" :loading="submitting" native-type="submit">
-                {{ isEdit ? '保存并重新提交审核' : '提交审核' }}
+                {{ isEdit ? (isEditingPublished ? '保存修改（立即生效）' : '保存并重新提交审核') : '提交审核' }}
               </el-button>
             </div>
           </el-form>
@@ -195,6 +195,7 @@ const router = useRouter()
 
 const loading = ref(true)
 const notEditable = ref('')
+const originalStatus = ref('')
 const submitting = ref(false)
 const uploading = ref(false)
 const categories = ref([])
@@ -203,6 +204,7 @@ const formRef = ref()
 const fileInputRef = ref()
 
 const isEdit = computed(() => Boolean(route.params.postId))
+const isEditingPublished = computed(() => isEdit.value && originalStatus.value === 'PUBLISHED')
 
 function toInputDateTime(date) {
   const d = new Date(date)
@@ -312,7 +314,7 @@ async function submitForm() {
     }
     if (isEdit.value) {
       await postApi.update(route.params.postId, payload)
-      ElMessage.success('信息已更新并重新提交审核')
+      ElMessage.success(isEditingPublished.value ? '信息已更新，修改已立即生效' : '信息已更新并重新提交审核')
     } else {
       await postApi.create(payload)
       ElMessage.success('信息已提交审核，请等待管理员审核')
@@ -339,8 +341,9 @@ async function loadMeta() {
 async function loadPost() {
   try {
     const post = await postApi.mineDetail(route.params.postId)
-    if (['PUBLISHED', 'RESERVED', 'COMPLETED'].includes(post.status)) {
-      notEditable.value = `该信息当前状态为“${post.statusLabel}”，不能直接编辑。请先在“我的发布”中下架，再修改并重新提交审核。`
+    originalStatus.value = post.status
+    if (['RESERVED', 'COMPLETED'].includes(post.status)) {
+      notEditable.value = `该信息当前状态为“${post.statusLabel}”，交接中或已完成的信息不能编辑。`
       return
     }
     form.postType = post.postType

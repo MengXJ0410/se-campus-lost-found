@@ -1,6 +1,7 @@
 package com.campuslostfound.dto;
 
 import com.campuslostfound.enums.ClaimStatus;
+import com.campuslostfound.enums.PostStatus;
 import com.campuslostfound.enums.PostType;
 import lombok.Data;
 
@@ -17,6 +18,7 @@ public class ClaimResponse {
 
     private Long postId;
     private PostType postType;
+    private PostStatus postStatus;
     private String postTitle;
     private String postCoverImage;
     private String categoryName;
@@ -48,5 +50,9 @@ public class ClaimResponse {
 
     public String getPostTypeLabel() {
         return postType == null ? null : postType.getLabel();
+    }
+
+    public String getPostStatusLabel() {
+        return postStatus == null ? null : postStatus.getLabel();
     }
 }

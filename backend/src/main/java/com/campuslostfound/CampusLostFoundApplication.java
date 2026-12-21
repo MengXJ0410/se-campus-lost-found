@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
 
 /**
- * 青禾失物招领 · 校园失物招领系统后端启动类。
+ * 量寻失物招领 · 校园失物招领系统后端启动类。
  */
 @SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
 @MapperScan("com.campuslostfound.mapper")

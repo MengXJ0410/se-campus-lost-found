@@ -97,7 +97,8 @@
 
           <section class="drawer-section drawer-post">
             <div class="drawer-post__cover">
-              <img :src="active.postCoverImage || DEFAULT_POST_IMAGE" :alt="active.postTitle" @error="onImageError" />
+              <img v-if="active.postCoverImage && !brokenImages.has(active.postCoverImage)" :src="active.postCoverImage" :alt="active.postTitle" @error="markBroken(active.postCoverImage)" />
+              <div v-else class="drawer-post__noimg"><el-icon :size="28"><Picture /></el-icon></div>
             </div>
             <div class="drawer-post__info">
               <div class="drawer-post__badges">
@@ -172,10 +173,10 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
-import { Search } from '@element-plus/icons-vue'
+import { Picture, Search } from '@element-plus/icons-vue'
 import { adminApi } from '@/api'
 import StatusBadge from '@/components/StatusBadge.vue'
-import { CLAIM_STATUS, DEFAULT_POST_IMAGE } from '@/constants'
+import { CLAIM_STATUS } from '@/constants'
 import { formatDateTime } from '@/utils/format'
 
 const loading = ref(false)
@@ -186,9 +187,10 @@ const query = reactive({ keyword: '', status: '', page: 1, size: 10 })
 const drawerVisible = ref(false)
 const drawerLoading = ref(false)
 const active = ref(null)
+const brokenImages = reactive(new Set())
 
-function onImageError(event) {
-  if (event?.target) event.target.src = DEFAULT_POST_IMAGE
+function markBroken(url) {
+  if (url) brokenImages.add(url)
 }
 
 async function loadList() {
@@ -334,6 +336,15 @@ onMounted(loadList)
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.drawer-post__noimg {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #8aa3b8;
+  background: linear-gradient(140deg, #e8f3f2 0%, #edf2fa 100%);
 }
 
 .drawer-post__info {

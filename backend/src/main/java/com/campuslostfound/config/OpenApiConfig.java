@@ -19,7 +19,7 @@ public class OpenApiConfig {
         final String schemeName = "BearerAuth";
         return new OpenAPI()
                 .info(new Info()
-                        .title("青禾失物招领 API")
+                        .title("量寻失物招领 API")
                         .version("1.0.0")
                         .description("校园失物招领系统后端 RESTful 接口文档。认证接口获取 JWT 后，点击 Authorize 填入令牌即可调试受保护接口。"))
                 .addSecurityItem(new SecurityRequirement().addList(schemeName))

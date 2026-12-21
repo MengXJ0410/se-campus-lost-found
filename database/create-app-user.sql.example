@@ -1,11 +1,21 @@
-CREATE USER IF NOT EXISTS 'ticket_app'@'localhost' IDENTIFIED BY 'ChangeMe_StrongPassword_123!';
-CREATE USER IF NOT EXISTS 'ticket_app'@'127.0.0.1' IDENTIFIED BY 'ChangeMe_StrongPassword_123!';
+-- 量寻失物招领：最小权限应用账号创建示例（请修改密码后再执行）
+-- 说明：本文件仅为示例模板，不要把真实密码提交到 Git；本地请使用未提交的 application-local.yml。
+-- 业务库授予运行所需权限；自动化测试库需要重建表，授予 ALL PRIVILEGES。
+-- 如需跨机器访问可将 host 调整为实际网段，例如 'lostfound_app'@'%'。
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON se_train_ticket.* TO 'ticket_app'@'localhost';
-GRANT SELECT, INSERT, UPDATE, DELETE ON se_train_ticket.* TO 'ticket_app'@'127.0.0.1';
-GRANT ALL PRIVILEGES ON se_train_ticket_test.* TO 'ticket_app'@'localhost';
-GRANT ALL PRIVILEGES ON se_train_ticket_test.* TO 'ticket_app'@'127.0.0.1';
+CREATE USER IF NOT EXISTS 'lostfound_app'@'localhost' IDENTIFIED BY 'ChangeMe_StrongPassword_123!';
+CREATE USER IF NOT EXISTS 'lostfound_app'@'127.0.0.1' IDENTIFIED BY 'ChangeMe_StrongPassword_123!';
+
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES
+  ON campus_lost_found.* TO 'lostfound_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES
+  ON campus_lost_found.* TO 'lostfound_app'@'127.0.0.1';
+
+GRANT ALL PRIVILEGES ON campus_lost_found_test.* TO 'lostfound_app'@'localhost';
+GRANT ALL PRIVILEGES ON campus_lost_found_test.* TO 'lostfound_app'@'127.0.0.1';
+
 FLUSH PRIVILEGES;
 
--- 说明：以上为示例脚本，请先修改密码再执行。若由应用账号执行 schema.sql，
--- 需要额外授予 CREATE、DROP、REFERENCES 权限，或直接使用管理员账号初始化数据库。
+-- 说明：业务库首次建库/导入 schema.sql 与 seed.sql 可使用管理员（root）账号；
+-- 应用运行账号 lostfound_app 只需要上述业务库与测试库权限。
+-- 密码策略：请使用强随机密码，并只写入未提交的 backend/src/main/resources/application-local.yml。

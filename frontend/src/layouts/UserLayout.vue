@@ -122,13 +122,12 @@
         </div>
         <div class="footer__col">
           <h4>联系我们</h4>
-          <span>service@qinghe.local</span>
           <span>校园服务中心 · 失物招领窗口</span>
           <span>每日 08:00 – 22:00</span>
         </div>
       </div>
       <div class="container footer__bottom">
-        <span>© 2026 青禾失物招领 QINGHE LOST &amp; FOUND</span>
+        <span>© 2026 量寻失物招领 LIANGXUN LOST &amp; FOUND</span>
         <span>本系统仅用于课程设计与教学演示，不接入真实校园业务系统</span>
       </div>
     </footer>

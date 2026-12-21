@@ -38,7 +38,12 @@
             <section class="card gallery-card">
               <div class="gallery">
                 <div class="gallery__main">
-                  <img :src="activeImage" :alt="post.title" @error="onImageError" />
+                  <img v-if="activeImage" :src="activeImage" :alt="post.title" @error="onImageError" />
+                  <div v-else class="gallery__placeholder">
+                    <el-icon><Picture /></el-icon>
+                    <strong>发布者暂未上传图片</strong>
+                    <span>可提醒发布者在“我的发布”中编辑并补充真实图片</span>
+                  </div>
                   <span class="gallery__type">{{ post.postType === 'LOST' ? '寻物启事' : '失物招领' }}</span>
                 </div>
                 <div v-if="imageList.length > 1" class="gallery__thumbs">
@@ -209,12 +214,12 @@ import {
   Location,
   Lock,
   Phone,
+  Picture,
   View,
   Warning
 } from '@element-plus/icons-vue'
 import { claimApi, postApi } from '@/api'
 import StatusBadge from '@/components/StatusBadge.vue'
-import { DEFAULT_POST_IMAGE } from '@/constants'
 import { useAuthStore } from '@/stores/auth'
 import { formatDateTime } from '@/utils/format'
 
@@ -254,9 +259,9 @@ const imageList = computed(() => {
 })
 
 const activeImage = computed(() => {
-  if (imageFailed.value) return DEFAULT_POST_IMAGE
-  if (imageList.value.length === 0) return DEFAULT_POST_IMAGE
-  return imageList.value[activeIndex.value]?.imageUrl || imageList.value[0].imageUrl || DEFAULT_POST_IMAGE
+  if (imageFailed.value) return ''
+  if (imageList.value.length === 0) return ''
+  return imageList.value[activeIndex.value]?.imageUrl || imageList.value[0].imageUrl || ''
 })
 
 const statusNotice = computed(() => {
@@ -436,6 +441,35 @@ onMounted(loadPost)
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.gallery__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #7f99ae;
+  background:
+    radial-gradient(360px 180px at 82% 12%, rgba(43, 195, 154, 0.2), transparent 70%),
+    linear-gradient(140deg, #e8f3f2 0%, #edf2fa 100%);
+}
+
+.gallery__placeholder .el-icon {
+  font-size: 52px;
+  opacity: 0.75;
+}
+
+.gallery__placeholder strong {
+  font-size: 15px;
+  color: #5a7488;
+}
+
+.gallery__placeholder span {
+  font-size: 12.5px;
+  color: #8aa0b3;
 }
 
 .gallery__type {

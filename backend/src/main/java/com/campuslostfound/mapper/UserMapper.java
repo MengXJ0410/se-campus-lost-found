@@ -18,7 +18,10 @@ public interface UserMapper {
     int updateLoginTime(@Param("id") Long id, @Param("lastLoginAt") LocalDateTime lastLoginAt);
 
     int updateProfile(@Param("id") Long id, @Param("realName") String realName,
-                      @Param("phone") String phone, @Param("email") String email);
+                      @Param("phone") String phone,
+                      @Param("gender") String gender, @Param("grade") String grade,
+                      @Param("major") String major, @Param("className") String className,
+                      @Param("studentNo") String studentNo);
 
     int updatePassword(@Param("id") Long id, @Param("password") String password);
 

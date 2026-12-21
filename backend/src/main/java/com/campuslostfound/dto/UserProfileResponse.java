@@ -12,7 +12,11 @@ public class UserProfileResponse {
     private String username;
     private String realName;
     private String phone;
-    private String email;
+    private String gender;
+    private String grade;
+    private String major;
+    private String className;
+    private String studentNo;
     private UserRole role;
     private Integer status;
     private LocalDateTime lastLoginAt;
@@ -24,7 +28,11 @@ public class UserProfileResponse {
         response.setUsername(user.getUsername());
         response.setRealName(user.getRealName());
         response.setPhone(user.getPhone());
-        response.setEmail(user.getEmail());
+        response.setGender(user.getGender());
+        response.setGrade(user.getGrade());
+        response.setMajor(user.getMajor());
+        response.setClassName(user.getClassName());
+        response.setStudentNo(user.getStudentNo());
         response.setRole(user.getRole());
         response.setStatus(user.getStatus());
         response.setLastLoginAt(user.getLastLoginAt());

@@ -1,7 +1,11 @@
 <template>
   <article class="post-card card">
     <div class="post-card__media" :class="{ 'is-clickable': linkToDetail }" @click="openDetail">
-      <img :src="imageSrc" :alt="post.title" loading="lazy" @error="onImageError" />
+      <img v-if="imageSrc" :src="imageSrc" :alt="post.title" loading="lazy" @error="onImageError" />
+      <div v-else class="post-card__noimg">
+        <el-icon><Picture /></el-icon>
+        <span>发布者暂未上传图片</span>
+      </div>
       <span class="type-badge post-card__type" :class="post.postType === 'LOST' ? 'type-badge--lost' : 'type-badge--found'">
         {{ post.postTypeLabel || POST_TYPE_MAP[post.postType]?.label }}
       </span>
@@ -40,9 +44,9 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Clock, View } from '@element-plus/icons-vue'
+import { Clock, Picture, View } from '@element-plus/icons-vue'
 import StatusBadge from '@/components/StatusBadge.vue'
-import { DEFAULT_POST_IMAGE, POST_TYPE_MAP } from '@/constants'
+import { POST_TYPE_MAP } from '@/constants'
 import { formatDateTime } from '@/utils/format'
 import { timeAgo } from '@/utils/time'
 
@@ -56,8 +60,8 @@ const router = useRouter()
 const failed = ref(false)
 
 const imageSrc = computed(() => {
-  if (failed.value) return DEFAULT_POST_IMAGE
-  return props.post.coverImage || DEFAULT_POST_IMAGE
+  if (failed.value) return ''
+  return props.post.coverImage || ''
 })
 
 const publisherInitial = computed(() =>
@@ -98,6 +102,26 @@ function openDetail() {
 
 .post-card__media.is-clickable {
   cursor: pointer;
+}
+
+.post-card__noimg {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #8aa3b8;
+  font-size: 12px;
+  background:
+    radial-gradient(240px 120px at 80% 10%, rgba(43, 195, 154, 0.2), transparent 70%),
+    linear-gradient(140deg, #e8f3f2 0%, #edf2fa 100%);
+}
+
+.post-card__noimg .el-icon {
+  font-size: 34px;
+  opacity: 0.75;
 }
 
 .post-card__media img {

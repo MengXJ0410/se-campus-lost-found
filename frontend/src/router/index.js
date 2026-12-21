@@ -136,7 +136,7 @@ router.beforeEach((to) => {
 })
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} · 青禾失物招领` : '青禾失物招领 · 校园失物招领平台'
+  document.title = to.meta.title ? `${to.meta.title} · 量寻失物招领` : '量寻失物招领 · 校园失物招领平台'
 })
 
 export default router

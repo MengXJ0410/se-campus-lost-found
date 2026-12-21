@@ -6,7 +6,7 @@
       <div class="hero__glow hero__glow--two"></div>
       <div class="container hero__inner">
         <div class="hero__copy">
-          <span class="hero__eyebrow"><i></i>QINGHE LOST &amp; FOUND · 校园失物招领</span>
+          <span class="hero__eyebrow"><i></i>LIANGXUN LOST &amp; FOUND · 校园失物招领</span>
           <h1>让每一件失物，<br /><em>都能找到回家的路</em></h1>
           <p>
             连接失主与拾获者的校园公益平台。发布寻物启事或失物招领，按类别、地点与时间快速检索，在线提交认领申请与归属证明，让每一次归还都清晰、安心。
@@ -228,7 +228,7 @@
       <div class="container">
         <div class="section-heading">
           <div>
-            <span class="section-heading__eyebrow">WHY QINGHE</span>
+            <span class="section-heading__eyebrow">WHY LIANGXUN</span>
             <h2>为校园里的每一次归还保驾护航</h2>
             <p>专注失物招领核心流程，把简单留给同学，把严谨留给系统。</p>
           </div>

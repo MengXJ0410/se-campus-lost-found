@@ -1,7 +1,6 @@
 package com.campuslostfound.dto;
 
 import com.campuslostfound.enums.UserRole;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -28,9 +27,20 @@ public class AdminUserCreateRequest {
     @Pattern(regexp = "^$|^1[3-9]\\d{9}$", message = "手机号格式不正确")
     private String phone;
 
-    @Email(message = "邮箱格式不正确")
-    @Size(max = 100, message = "邮箱不能超过 100 个字符")
-    private String email;
+    @Pattern(regexp = "^$|^(男|女|保密)$", message = "性别只能为 男、女 或 保密")
+    private String gender;
+
+    @Size(max = 20, message = "年级不能超过 20 个字符")
+    private String grade;
+
+    @Size(max = 50, message = "专业不能超过 50 个字符")
+    private String major;
+
+    @Size(max = 20, message = "班级不能超过 20 个字符")
+    private String className;
+
+    @Pattern(regexp = "^$|^[A-Za-z0-9]{4,20}$", message = "学号须为 4-20 位字母或数字")
+    private String studentNo;
 
     @NotNull(message = "角色不能为空")
     private UserRole role;

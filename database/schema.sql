@@ -1,5 +1,5 @@
 -- ============================================================
--- 青禾失物招领 · 校园失物招领系统 数据库结构初始化脚本（MySQL 8.0）
+-- 量寻失物招领 · 校园失物招领系统 数据库结构初始化脚本（MySQL 8.0）
 -- 执行后所有业务表将被重建，请勿在生产环境直接执行
 -- ============================================================
 
@@ -31,7 +31,11 @@ CREATE TABLE sys_user (
     password      VARCHAR(100) NOT NULL COMMENT 'BCrypt 加密密码',
     real_name     VARCHAR(50)  NOT NULL COMMENT '真实姓名',
     phone         VARCHAR(20)  NULL COMMENT '手机号',
-    email         VARCHAR(100) NULL COMMENT '电子邮箱',
+    gender        VARCHAR(10)  NULL COMMENT '性别：男/女/保密',
+    grade         VARCHAR(20)  NULL COMMENT '年级，如 大三',
+    major         VARCHAR(50)  NULL COMMENT '专业，如 计算机科学与技术',
+    class_name    VARCHAR(20)  NULL COMMENT '班级，如 4班',
+    student_no    VARCHAR(20)  NULL COMMENT '学号',
     role          VARCHAR(20)  NOT NULL DEFAULT 'USER' COMMENT '角色：USER-普通用户，ADMIN-管理员',
     status        TINYINT      NOT NULL DEFAULT 1 COMMENT '状态：1-正常，0-禁用',
     last_login_at DATETIME     NULL COMMENT '最后登录时间',

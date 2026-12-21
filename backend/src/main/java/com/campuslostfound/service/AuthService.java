@@ -38,7 +38,11 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRealName(request.getRealName().trim());
         user.setPhone(normalize(request.getPhone()));
-        user.setEmail(normalize(request.getEmail()));
+        user.setGender(normalize(request.getGender()));
+        user.setGrade(normalize(request.getGrade()));
+        user.setMajor(normalize(request.getMajor()));
+        user.setClassName(normalize(request.getClassName()));
+        user.setStudentNo(normalize(request.getStudentNo()));
         user.setRole(UserRole.USER);
         user.setStatus(1);
         userMapper.insert(user);

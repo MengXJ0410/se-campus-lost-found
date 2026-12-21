@@ -9,7 +9,7 @@
         <BrandLogo light />
 
         <div class="auth-visual__content">
-          <span class="auth-visual__eyebrow">QINGHE · 让失物回家</span>
+          <span class="auth-visual__eyebrow">LIANGXUN · 让失物回家</span>
           <h1>{{ headline }}</h1>
           <p>{{ description }}</p>
           <ul class="auth-points">
@@ -37,12 +37,12 @@
             <div><strong>捡到黑色雨伞</strong><small>伞柄有蓝色校徽挂件</small></div>
           </div>
           <div class="auth-ticket__foot">
-            <span>青禾失物招领 · 今日 10:20</span>
+            <span>量寻失物招领 · 今日 10:20</span>
             <span class="auth-ticket__barcode"></span>
           </div>
         </div>
 
-        <div class="auth-visual__foot">© 2026 青禾失物招领 · 校园失物招领平台</div>
+        <div class="auth-visual__foot">© 2026 量寻失物招领 · 校园失物招领平台</div>
       </section>
 
       <section class="auth-panel">
@@ -64,7 +64,7 @@ import BrandLogo from '@/components/BrandLogo.vue'
 
 defineProps({
   headline: { type: String, default: '让每一件失物，都能找到回家的路' },
-  description: { type: String, default: '登录青禾失物招领，发布寻物启事与失物招领信息，提交认领申请并跟踪交接进度。' }
+  description: { type: String, default: '登录量寻失物招领，发布寻物启事与失物招领信息，提交认领申请并跟踪交接进度。' }
 })
 </script>
 

@@ -25,7 +25,7 @@ class JwtTokenProviderTest {
 
     @BeforeEach
     void setUp() {
-        provider = new JwtTokenProvider(SECRET, 60, "train-ticket-test");
+        provider = new JwtTokenProvider(SECRET, 60, "campus-lost-found-test");
         provider.init();
         user = new User();
         user.setId(42L);
@@ -55,7 +55,7 @@ class JwtTokenProviderTest {
     @DisplayName("使用不同密钥签发的令牌不应通过校验")
     void shouldRejectTokenSignedWithAnotherKey() {
         JwtTokenProvider another = new JwtTokenProvider(
-                "another-unit-test-secret-key-with-at-least-thirty-two-bytes-9876543210", 60, "train-ticket-test");
+                "another-unit-test-secret-key-with-at-least-thirty-two-bytes-9876543210", 60, "campus-lost-found-test");
         another.init();
         String token = another.generateToken(user);
         assertFalse(provider.validateToken(token));
@@ -71,7 +71,7 @@ class JwtTokenProviderTest {
     @Test
     @DisplayName("密钥长度不足 32 字节时初始化应失败")
     void shouldRejectShortSecret() {
-        JwtTokenProvider weak = new JwtTokenProvider("too-short-secret", 60, "train-ticket-test");
+        JwtTokenProvider weak = new JwtTokenProvider("too-short-secret", 60, "campus-lost-found-test");
         IllegalStateException ex = assertThrows(IllegalStateException.class, weak::init);
         assertTrue(ex.getMessage().contains("JWT 密钥"));
     }

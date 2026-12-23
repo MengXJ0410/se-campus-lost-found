@@ -521,6 +521,7 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
 | [docs/course-design/03课程设计方案.docx](docs/course-design/03课程设计方案.docx) | 按学校模板更新的课程设计方案（Word，含 7 张表、核心业务、测试与 4 人组分工表） |
 | [docs/course-design/07课程设计小结.doc](docs/course-design/07课程设计小结.doc) / [.docx](docs/course-design/07课程设计小结.docx) | 课程设计小结（Word，含组员实际分工表、已实现功能、实现技术步骤、测试与其他补充） |
 | [docs/course-design/08课程设计报告.doc](docs/course-design/08课程设计报告.doc) / [.docx](docs/course-design/08课程设计报告.docx) | 课程设计报告（Word，含封面、目录、7 章正文、数据流图/数据字典/测试用例与 10 张界面截图） |
+| [docs/course-design/答辩记录/](docs/course-design/答辩记录/) | 4 份课程设计答辩记录（Word，第 3 题、结论、记录人与日期保持空白） |
 | [docs/screenshots/](docs/screenshots/) | 17 张最终界面截图（首页、登录、注册、信息大厅、详情、发布、我的发布、认领、通知、个人中心、审核首页、用户/信息/看板/分类/地点/认领管理） |
 
 其他根目录文件：
@@ -552,4 +553,4 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
 | 前端入口 | `frontend/src/main.js` |
 | 数据库脚本 | `database/schema.sql`、`database/seed.sql` |
 | 测试脚本 | `scripts/init-test-db.ps1`、`scripts/smoke-test.ps1` |
-| 课程设计 Word 文档 | `docs/course-design/` 下的任务书、设计方案、小结与报告（`02课程设计任务书.docx`、`03课程设计方案.docx`、`07课程设计小结.doc/.docx`、`08课程设计报告.doc/.docx`） |
+| 课程设计 Word 文档 | `docs/course-design/` 下的任务书、设计方案、小结、报告与 4 份答辩记录（`02课程设计任务书.docx`、`03课程设计方案.docx`、`07课程设计小结.doc/.docx`、`08课程设计报告.doc/.docx`、`答辩记录/`） |

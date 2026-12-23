@@ -1,7 +1,7 @@
 param(
     [string]$MysqlExe = "",
     [string]$DbHost = "127.0.0.1",
-    [int]$Port = 3307,
+    [int]$Port = 13307,
     [string]$User = "root",
     [string]$Password = ""
 )

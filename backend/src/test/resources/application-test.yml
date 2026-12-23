@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: ${TEST_DB_URL:jdbc:mysql://127.0.0.1:3307/campus_lost_found_test?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    url: ${TEST_DB_URL:jdbc:mysql://127.0.0.1:13307/campus_lost_found_test?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
     username: ${TEST_DB_USERNAME:lostfound_app}
     password: ${TEST_DB_PASSWORD:}
   sql:

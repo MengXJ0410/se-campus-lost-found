@@ -19,7 +19,7 @@ MySQL       8.0.43（C:\Program Files\MySQL\MySQL Server 8.0\bin）
             + Axios 1.7 + Vite 5
 后端端口    8080
 前端端口    5173（Vite 开发服务，/api 与 /uploads 代理到 8080）
-MySQL端口   3307（项目独立实例，仅监听 127.0.0.1）
+MySQL端口   13307（项目独立实例，仅监听 127.0.0.1）
 Swagger     http://localhost:8080/swagger-ui.html
 健康检查    http://localhost:8080/api/health
 
@@ -29,7 +29,7 @@ Swagger     http://localhost:8080/swagger-ui.html
 数据目录    D:\se-kcsj\se-train-ticket\.local\mysql-data
 错误日志    D:\se-kcsj\se-train-ticket\.local\mysql-error.log
 PID 文件    D:\se-kcsj\se-train-ticket\.local\mysql.pid
-端口        3307
+端口        13307
 业务库      campus_lost_found
 自动化测试库 campus_lost_found_test
 应用账号    lostfound_app（仅授予上述两个库权限）
@@ -39,12 +39,12 @@ root 账号   仅本机开发使用（免密或按本机实际配置），不要
 真实数据库密码与 JWT 密钥只保存在未提交的
 backend/src/main/resources/application-local.yml 中。
 
-启动项目 MySQL（若 3307 未监听）：
+启动项目 MySQL（若 13307 未监听）：
   Start-Process -FilePath 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe' `
     -ArgumentList '--defaults-file=D:/se-kcsj/se-train-ticket/.local/my-local.cnf' `
     -WindowStyle Hidden
 等待数秒后检查：
-  Get-NetTCPConnection -State Listen -LocalPort 3307
+  Get-NetTCPConnection -State Listen -LocalPort 13307
 
 停止项目 MySQL（可选，使用 mysqladmin 或按 PID 停止，避免影响系统 MySQL）：
   $pidFile = 'D:\se-kcsj\se-train-ticket\.local\mysql.pid'
@@ -57,9 +57,9 @@ mysql 客户端路径：
 
 重置业务库（会 DROP 并重建 7 张表，仅用于开发/演示环境）：
   $mysql = 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe'
-  & $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 `
+  & $mysql --host=127.0.0.1 --port=13307 --user=root --default-character-set=utf8mb4 `
     --execute="source D:/se-kcsj/se-train-ticket/database/schema.sql"
-  & $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 `
+  & $mysql --host=127.0.0.1 --port=13307 --user=root --default-character-set=utf8mb4 `
     --execute="source D:/se-kcsj/se-train-ticket/database/seed.sql"
 
 种子数据规模（重置后核对）：
@@ -85,6 +85,14 @@ mysql 客户端路径：
 
 四、后端本地配置与启动
 ----------------------------------------------------------------
+0) 一键启动（推荐，Windows）：
+   双击项目根目录 start-demo.bat，或在终端执行：
+     D:\se-kcsj\se-train-ticket\start-demo.bat
+   自动清理上次遗留进程、动态选择端口（MySQL 13307-13350 / 后端 8080-8099 /
+   前端 5173-5199）、构建缺失 jar、启动并打开浏览器；按任意键或关闭窗口停止全部服务。
+   端口不被占用时：MySQL 13307、后端 8080、前端 5173。
+   说明：Windows 重启后 3307 可能落入系统保留端口段，故项目统一改用 13307。
+
 1) 复制配置模板（首次）：
    Copy-Item backend\src\main\resources\application-local.yml.example `
              backend\src\main\resources\application-local.yml

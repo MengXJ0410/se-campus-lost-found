@@ -10,7 +10,7 @@
 - 系统 MySQL80 服务已占用 3306 端口且无法用已知口令连接，为避免影响已有服务，在项目内新建独立 MySQL 实例：
   - 数据目录 `.local/mysql-data`（已忽略提交）
   - 配置文件 `.local/my-local.cnf`
-  - 端口 `3307`，仅监听 `127.0.0.1`
+  - 端口 `13307`，仅监听 `127.0.0.1`
   - 数据库 `se_train_ticket` 与自动化测试库 `se_train_ticket_test`
   - 应用账号 `ticket_app`（仅授予两个业务库权限），密码保存在未提交的本地配置中。
 - 在根目录新增 `environment.txt`，记录已验证环境、项目专用 MySQL 初始化/启动/停止方式、前后端启动步骤、演示账号和注意事项；新增 `backend/src/main/resources/application-local.yml.example` 与 `database/create-app-user.sql.example`。
@@ -195,7 +195,7 @@
 - 使用 Chromium 实际浏览器逐页验证最终版本：用户端首页、信息大厅、信息详情（无图占位）、发布信息、我的发布（公示中显示“编辑 / 换图”）、认领中心、消息通知、个人中心（孟鑫杰 / 男 / 大三 / 计算机科学与技术4班 / 2400303409，无邮箱）、登录（示例账号填充）、注册；管理端数据看板、用户管理（姓名/学籍信息列）、信息管理、认领记录、分类管理、地点管理。全部页面加载正常、无控制台错误。
 - 重新拍摄并替换 `docs/screenshots/` 下全部 16 张最终界面截图：`home.jpg`、`posts.jpg`、`post-detail.jpg`、`publish.jpg`、`my-posts.jpg`、`claims.jpg`、`notifications.jpg`、`profile.jpg`、`login.jpg`、`register.jpg`、`admin-dashboard.jpg`、`admin-users.jpg`、`admin-posts.jpg`、`admin-claims.jpg`、`admin-categories.jpg`、`admin-locations.jpg`。
 - 按“量寻失物招领”重写根目录 `README.md`、`environment.txt`、`docs/01-需求规格说明书.md` 至 `docs/08-课程设计报告.md`，内容与实际代码、7 张表、状态机、并发设计、50 项自动化测试与 124 项冒烟结果保持一致；`Updatelog.md` 保留车票系统历史并追加本次改造记录。
-- 最终收尾：重新构建前端 `npm run build`、重新打包后端并重启验证 8080/5173/3307 服务正常；提交前检查 `.gitignore` 与仓库内容，确认不包含真实数据库密码、JWT 密钥或本地配置。
+- 最终收尾：重新构建前端 `npm run build`、重新打包后端并重启验证 8080/5173/13307 服务正常；提交前检查 `.gitignore` 与仓库内容，确认不包含真实数据库密码、JWT 密钥或本地配置。
 
 ### 9. 追加用户提供的两张真实实拍图（最终基线）
 - 用户提供两张实拍图及对应描述：“实验室619倒数第三排的小米充电宝”“教室621窗台上的 OPPO 蓝牙耳机”，要求直接加入系统展示。此前“种子数据不预置图片”的临时方案由本次实拍图接入替代（不再使用任何生成的示例图）。

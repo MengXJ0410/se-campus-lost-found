@@ -140,7 +140,7 @@ flowchart LR
     end
 
     subgraph Data["数据与存储"]
-        DB[("MySQL 8.0 :3307<br/>campus_lost_found")]
+        DB[("MySQL 8.0 :13307<br/>campus_lost_found")]
         UP[("backend/uploads<br/>用户上传图片")]
     end
 
@@ -323,9 +323,11 @@ se-train-ticket/                      # 本地目录名沿用，远程仓库为 
 │   └── create-app-user.sql.example   # 最小权限应用账号创建示例
 ├── scripts/
 │   ├── init-test-db.ps1              # 重置测试库 campus_lost_found_test（ASCII-only）
+│   ├── launcher.ps1                  # 一键启动器辅助脚本（清理旧进程/分配空闲端口）
 │   └── smoke-test.ps1                # 130 项端到端接口冒烟（ASCII-only）
+├── start-demo.bat                    # Windows 一键启动器（自动清理、端口占用自动换端口、退出自动停服）
 ├── docs/                             # 8 份 Markdown 课程设计文档 + 16 张截图
-│   └── course-design/                # 按学校模板整理的 Word 文档（任务书、设计方案）与交付清单
+│   └── course-design/                # 按学校模板整理的 Word 文档（任务书、设计方案、小结、报告）与交付清单
 ├── .local/                           # 本地 MySQL 数据/日志/PID/上传目录（已忽略）
 ├── .gitignore
 ├── README.md
@@ -341,23 +343,41 @@ se-train-ticket/                      # 本地目录名沿用，远程仓库为 
 
 - JDK 17、Maven 3.9+ / 4.x
 - Node.js 18+（实测 v24.11.0）与 npm
-- MySQL 8.0+（本项目本地实例使用端口 `3307`，可用已有 3306 实例但需同步修改配置）
+- MySQL 8.0+（本项目本地实例使用端口 `13307`，可用已有 3306 实例但需同步修改配置）
 - 操作系统：Windows 11 已验证，Linux/macOS 可按相同步骤运行
 
-### 7.2 初始化数据库
+### 7.2 一键启动（推荐，Windows）
+
+直接双击根目录的 **`start-demo.bat`**，或在命令行执行：
+
+```bat
+start-demo.bat
+```
+
+启动器会自动完成：
+
+1. 清理本项目上次遗留的 MySQL、后端 Java、前端 Vite 进程（不会动其他项目进程）；
+2. 检测端口占用：MySQL 默认 `13307`（占用则自动换 `13308~13350`），后端默认 `8080`（`8081~8099`），前端默认 `5173`（`5174~5199`）；
+3. 自动构建缺失的后端 jar / 前端依赖；
+4. 启动 MySQL、后端（动态注入数据库端口）、前端（动态注入接口代理端口）并打开浏览器；
+5. 在控制台显示实际访问地址；**按任意键或关闭控制台窗口**即停止本次启动的全部服务并释放端口。
+
+> `start-demo.bat` 为纯 ASCII + CRLF 编写，兼容 Windows 10/11 的 `cmd.exe`；如遇端口被其他程序占用会自动切换，无需手动修改配置。退出时若异常残留，下次启动会自动清理。
+
+### 7.3 初始化数据库
 
 ```powershell
 # 1) 执行结构与种子数据（数据库名 campus_lost_found，账号密码见本地配置）
 $mysql = 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe'
-& $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 `
+& $mysql --host=127.0.0.1 --port=13307 --user=root --default-character-set=utf8mb4 `
   --execute="source D:/se-kcsj/se-train-ticket/database/schema.sql"
-& $mysql --host=127.0.0.1 --port=3307 --user=root --default-character-set=utf8mb4 `
+& $mysql --host=127.0.0.1 --port=13307 --user=root --default-character-set=utf8mb4 `
   --execute="source D:/se-kcsj/se-train-ticket/database/seed.sql"
 ```
 
 > 应用账号 `lostfound_app` 需具备 `campus_lost_found` 与 `campus_lost_found_test` 权限；可参考 `database/create-app-user.sql.example` 创建最小权限账号。请将实际密码只写入未提交的 `backend/src/main/resources/application-local.yml`。
 
-### 7.3 配置后端本地参数
+### 7.4 配置后端本地参数
 
 ```powershell
 cd backend\src\main\resources
@@ -369,7 +389,7 @@ Copy-Item application-local.yml.example application-local.yml
 ```yaml
 spring:
   datasource:
-    url: jdbc:mysql://127.0.0.1:3307/campus_lost_found?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://127.0.0.1:13307/campus_lost_found?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: lostfound_app
     password: 你的本地数据库密码
 
@@ -378,7 +398,7 @@ app:
     secret: 至少32字节的随机字符串（可用 openssl rand -base64 48 生成）
 ```
 
-### 7.4 启动后端
+### 7.5 手动启动后端
 
 ```powershell
 $env:JAVA_HOME = 'C:\Java\jdk-17'
@@ -392,7 +412,7 @@ java -jar target/campus-lost-found-backend-1.0.0.jar --spring.profiles.active=lo
 - Swagger UI：<http://localhost:8080/swagger-ui.html>
 - 上传目录：默认 `./uploads`（相对后端启动目录），通过 `/uploads/**` 映射访问；测试环境使用 `.local/test-uploads`。
 
-### 7.5 启动前端
+### 7.6 手动启动前端
 
 ```powershell
 cd frontend
@@ -406,7 +426,7 @@ npm run dev
 npm run build      # 产物在 frontend/dist
 ```
 
-### 7.6 常用脚本
+### 7.7 常用脚本
 
 ```powershell
 # 重置测试库 campus_lost_found_test（自动替换数据库名，生成文件在 .local/test-db）

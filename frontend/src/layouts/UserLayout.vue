@@ -98,39 +98,6 @@
         </transition>
       </router-view>
     </main>
-
-    <footer class="site-footer">
-      <div class="container footer__grid">
-        <div class="footer__brand">
-          <BrandLogo light />
-          <p>让每一件失物都能找到回家的路。我们提供寻物启事与失物招领发布、综合查询、认领申请与审核、站内通知等校园服务。</p>
-          <span class="footer__chip">软件工程课程设计 · 校园失物招领平台</span>
-        </div>
-        <div class="footer__col">
-          <h4>快捷入口</h4>
-          <router-link to="/">首页</router-link>
-          <router-link to="/posts">信息大厅</router-link>
-          <router-link to="/publish">发布信息</router-link>
-          <router-link to="/claims">认领中心</router-link>
-        </div>
-        <div class="footer__col">
-          <h4>使用流程</h4>
-          <span>发布寻物启事 / 失物招领</span>
-          <span>按类别、地点、时间查询</span>
-          <span>提交认领申请与归属证明</span>
-          <span>发布者审核并线下交接</span>
-        </div>
-        <div class="footer__col">
-          <h4>联系我们</h4>
-          <span>校园服务中心 · 失物招领窗口</span>
-          <span>每日 08:00 – 22:00</span>
-        </div>
-      </div>
-      <div class="container footer__bottom">
-        <span>© 2026 量寻失物招领 LIANGXUN LOST &amp; FOUND</span>
-        <span>本系统仅用于课程设计与教学演示，不接入真实校园业务系统</span>
-      </div>
-    </footer>
   </div>
 </template>
 
@@ -437,73 +404,6 @@ onBeforeUnmount(() => {
   transform: translateY(-8px);
 }
 
-/* ---------- 页脚 ---------- */
-.site-footer {
-  margin-top: 20px;
-  padding: 56px 0 26px;
-  color: rgba(255, 255, 255, 0.66);
-  background:
-    radial-gradient(700px 260px at 12% 0%, rgba(36, 195, 160, 0.2), transparent 70%),
-    linear-gradient(180deg, #0a2c34 0%, #061a22 100%);
-}
-
-.footer__grid {
-  display: grid;
-  grid-template-columns: 1.6fr 0.8fr 1fr 1fr;
-  gap: 40px;
-  padding-bottom: 40px;
-}
-
-.footer__brand p {
-  max-width: 350px;
-  margin: 18px 0 16px;
-  font-size: 13px;
-  line-height: 1.85;
-}
-
-.footer__chip {
-  display: inline-flex;
-  padding: 5px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.footer__col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font-size: 13px;
-}
-
-.footer__col h4 {
-  margin-bottom: 4px;
-  font-size: 14px;
-  font-weight: 700;
-  color: #fff;
-}
-
-.footer__col a {
-  transition: color 0.18s ease;
-}
-
-.footer__col a:hover {
-  color: #fff;
-}
-
-.footer__bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-top: 22px;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.45);
-}
-
 @media (max-width: 1080px) {
   .site-nav {
     display: none;
@@ -516,11 +416,6 @@ onBeforeUnmount(() => {
   .mobile-nav {
     display: block;
   }
-
-  .footer__grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 30px;
-  }
 }
 
 @media (max-width: 640px) {
@@ -532,11 +427,6 @@ onBeforeUnmount(() => {
   .site-header__actions > a,
   .site-header__actions > .el-dropdown {
     display: none;
-  }
-
-  .footer__grid {
-    grid-template-columns: 1fr;
-    gap: 26px;
   }
 }
 </style>

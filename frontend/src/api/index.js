@@ -63,6 +63,7 @@ export const adminApi = {
   updateUser: (id, data) => http.put(`/admin/users/${id}`, data),
   updateUserStatus: (id, status) => http.patch(`/admin/users/${id}/status`, { status }),
   resetUserPassword: (id, data) => http.post(`/admin/users/${id}/reset-password`, data),
+  deleteUser: (id) => http.delete(`/admin/users/${id}`),
 
   categories: (params) => http.get('/admin/categories', { params: clean(params) }),
   createCategory: (data) => http.post('/admin/categories', data),

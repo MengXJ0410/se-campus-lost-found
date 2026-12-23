@@ -87,4 +87,20 @@
         SELECT COUNT(*) FROM sys_user WHERE role = 'ADMIN' AND status = 1
     </select>
 
+    <select id="countPostsByPublisher" resultType="long">
+        SELECT COUNT(*) FROM item_post WHERE publisher_id = #{id}
+    </select>
+
+    <select id="countClaimsByUser" resultType="long">
+        SELECT COUNT(*) FROM claim_application WHERE claimant_id = #{id} OR publisher_id = #{id}
+    </select>
+
+    <delete id="deleteNotificationsByUser">
+        DELETE FROM notification WHERE user_id = #{id}
+    </delete>
+
+    <delete id="deleteById">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
 </mapper>

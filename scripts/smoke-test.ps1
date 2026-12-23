@@ -3,7 +3,8 @@ param(
 )
 
 # End-to-end API smoke test (system test) for Campus Lost & Found against a running backend.
-# Seed accounts: admin / Admin@123, demo user 1145141919810 / 123456, alice / User@123.
+# Seed accounts: admin / Admin@123, demo user 1145141919810 / 123456.
+# Temporary users are registered/created by the test itself.
 # NOTE: keep this file ASCII-only so Windows PowerShell 5.1 parses it without a BOM.
 # It creates temporary users/posts/claims/categories/locations; reset the business DB after running if needed.
 
@@ -367,9 +368,12 @@ Check ($relistBlocked.Status -eq 409) "Post off-shelved by admin cannot be relis
 # ------------------------------------------------------------
 # 4. Claim lifecycle
 # ------------------------------------------------------------
-$aliceLogin = Invoke-Api -Method POST -Path "/auth/login" -Body @{ username = "alice"; password = "User@123" }
-Check ($aliceLogin.Status -eq 200) "Alice login succeeds"
-$aliceToken = $aliceLogin.Body.data.token
+$aliceUsername = "smokealice$suffix"
+$aliceRegister = Invoke-Api -Method POST -Path "/auth/register" -Body @{
+    username = $aliceUsername; password = "User@123"; realName = "Smoke Publisher"
+}
+Check ($aliceRegister.Status -eq 200) "Second smoke publisher register succeeds"
+$aliceToken = $aliceRegister.Body.data.token
 
 $alicePostBody = @{
     postType = "FOUND"; title = "smoke-claim-$suffix"; categoryId = 1; locationId = 2
@@ -487,14 +491,14 @@ Check ($unreadFinal -eq 0) "Unread count is zero after read-all"
 # ------------------------------------------------------------
 $dashboard = Invoke-Api -Method GET -Path "/admin/dashboard" -Token $adminToken
 $dbData = $dashboard.Body.data
-Check ($dashboard.Status -eq 200 -and $dbData.userCount -ge 4 -and $dbData.categoryCount -ge 7 -and $dbData.locationCount -ge 10) "Dashboard summary counts are returned"
+Check ($dashboard.Status -eq 200 -and $dbData.userCount -ge 1 -and $dbData.categoryCount -ge 7 -and $dbData.locationCount -ge 10) "Dashboard summary counts are returned"
 Check ($dbData.postTrend.Count -eq 7) "Dashboard 7-day trend has 7 points"
 Check ($dbData.categoryDistribution.Count -ge 1) "Dashboard category distribution is non-empty"
 Check ($dbData.hotLocations.Count -ge 1 -and $dbData.hotLocations.Count -le 5) "Dashboard hot locations Top 5"
 Check ([decimal]$dbData.successRate -ge 0 -and [decimal]$dbData.successRate -le 100) "Dashboard success rate is within 0-100"
 
 $adminUsers = Invoke-Api -Method GET -Path "/admin/users?page=1&size=50" -Token $adminToken
-Check ($adminUsers.Status -eq 200 -and $adminUsers.Body.data.total -ge 5) "Admin user list works"
+Check ($adminUsers.Status -eq 200 -and $adminUsers.Body.data.total -ge 4) "Admin user list works"
 $searchedUser = Invoke-Api -Method GET -Path "/admin/users?keyword=1145141919810" -Token $adminToken
 Check ($searchedUser.Status -eq 200 -and $searchedUser.Body.data.total -eq 1) "Admin user search by username/studentNo works"
 
@@ -523,6 +527,12 @@ $disabledLogin = Invoke-Api -Method POST -Path "/auth/login" -Body @{ username =
 Check ($disabledLogin.Status -eq 403) "Disabled user cannot login"
 $selfDisable = Invoke-Api -Method PATCH -Path "/admin/users/1/status" -Token $adminToken -Body @{ status = 0 }
 Check ($selfDisable.Status -eq 400) "Admin cannot disable own account"
+$deleteCreated = Invoke-Api -Method DELETE -Path "/admin/users/$adminUserId" -Token $adminToken
+Check ($deleteCreated.Status -eq 200) "Admin deletes user without business data"
+$deletedLogin = Invoke-Api -Method POST -Path "/auth/login" -Body @{ username = "adminmade$suffix"; password = "Reset@1234" }
+Check ($deletedLogin.Status -eq 401) "Deleted user cannot login"
+$deleteSelf = Invoke-Api -Method DELETE -Path "/admin/users/1" -Token $adminToken
+Check ($deleteSelf.Status -eq 400) "Admin cannot delete own account"
 
 $catName = "smoke-cat-$suffix"
 $catCreate = Invoke-Api -Method POST -Path "/admin/categories" -Token $adminToken -Body @{ name = $catName; sortOrder = 90; status = 1 }

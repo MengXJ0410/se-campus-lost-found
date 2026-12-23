@@ -160,8 +160,8 @@ class AdminManagementIntegrationTest extends IntegrationTestSupport {
         MvcResult result = doGet("/api/admin/dashboard", admin);
         assertEquals(200, status(result), responseText(result));
         JsonNode data = data(result);
-        assertTrue(data.path("userCount").asLong() >= 4, "普通用户数（不含管理员）");
-        assertTrue(data.path("activeUserCount").asLong() >= 4);
+        assertTrue(data.path("userCount").asLong() >= 1, "普通用户数（不含管理员）");
+        assertTrue(data.path("activeUserCount").asLong() >= 1);
         assertTrue(data.path("categoryCount").asLong() >= 7);
         assertTrue(data.path("locationCount").asLong() >= 10);
         assertTrue(data.path("postCount").asLong() >= 2);

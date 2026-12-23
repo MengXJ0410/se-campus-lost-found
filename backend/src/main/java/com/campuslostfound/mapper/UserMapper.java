@@ -39,4 +39,12 @@ public interface UserMapper {
     int resetPassword(@Param("id") Long id, @Param("password") String password);
 
     long countEnabledAdmins();
+
+    long countPostsByPublisher(@Param("id") Long id);
+
+    long countClaimsByUser(@Param("id") Long id);
+
+    int deleteNotificationsByUser(@Param("id") Long id);
+
+    int deleteById(@Param("id") Long id);
 }

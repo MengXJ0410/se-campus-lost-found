@@ -134,6 +134,23 @@ public class UserService {
         userMapper.resetPassword(targetId, passwordEncoder.encode(newPassword));
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteUser(Long actorId, Long targetId) {
+        User target = requireUser(targetId);
+        if (actorId.equals(targetId)) {
+            throw BusinessException.badRequest("不能删除当前登录账号");
+        }
+        if (target.getRole() == UserRole.ADMIN && Integer.valueOf(1).equals(target.getStatus())
+                && userMapper.countEnabledAdmins() <= 1) {
+            throw BusinessException.badRequest("系统至少需要保留一名启用状态的管理员");
+        }
+        if (userMapper.countPostsByPublisher(targetId) > 0 || userMapper.countClaimsByUser(targetId) > 0) {
+            throw BusinessException.conflict("该用户存在发布信息或认领记录，无法删除，可先禁用账号");
+        }
+        userMapper.deleteNotificationsByUser(targetId);
+        userMapper.deleteById(targetId);
+    }
+
     private User requireUser(Long userId) {
         User user = userMapper.findById(userId);
         if (user == null) {

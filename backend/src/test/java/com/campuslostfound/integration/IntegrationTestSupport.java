@@ -47,6 +47,11 @@ public abstract class IntegrationTestSupport {
     protected static final String DEMO_USERNAME = "1145141919810";
     protected static final String DEMO_PASSWORD = "123456";
     protected static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+    private static final Map<String, String> TEST_USER_NAMES = Map.of(
+            "alice", "李思琪",
+            "bobby", "王浩然",
+            "charlie", "陈雨桐"
+    );
 
     public record RegisteredUser(long id, String username, String token) {
     }
@@ -120,6 +125,14 @@ public abstract class IntegrationTestSupport {
 
     protected String login(String username, String password) throws Exception {
         MvcResult result = doPost("/api/auth/login", null, Map.of("username", username, "password", password));
+        if (status(result) != 200 && TEST_USER_NAMES.containsKey(username)) {
+            Map<String, Object> register = new HashMap<>();
+            register.put("username", username);
+            register.put("password", password);
+            register.put("realName", TEST_USER_NAMES.get(username));
+            doPost("/api/auth/register", null, register);
+            result = doPost("/api/auth/login", null, Map.of("username", username, "password", password));
+        }
         assertEquals(200, status(result), "登录失败: " + responseText(result));
         return data(result).path("token").asText();
     }

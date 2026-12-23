@@ -181,5 +181,13 @@ class AuthSecurityIntegrationTest extends IntegrationTestSupport {
         assertEquals(400, status(doPut("/api/admin/users/" + adminId, admin, selfUpdate)));
         MvcResult search = doGet("/api/admin/users?keyword=" + username, admin);
         assertEquals(1, data(search).path("total").asInt());
+
+        // 删除账号：不能删除当前登录账号，无业务数据的普通用户可以删除
+        assertEquals(400, status(doDelete("/api/admin/users/" + adminId, admin)));
+        assertTrue(errorMessage(doDelete("/api/admin/users/" + adminId, admin)).contains("当前登录账号"));
+        MvcResult deleted = doDelete("/api/admin/users/" + id, admin);
+        assertEquals(200, status(deleted), responseText(deleted));
+        assertEquals(0, data(doGet("/api/admin/users?keyword=" + username, admin)).path("total").asInt());
+        assertEquals(404, status(doDelete("/api/admin/users/" + id, admin)));
     }
 }

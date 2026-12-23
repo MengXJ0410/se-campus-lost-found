@@ -3,7 +3,7 @@
 -- 依赖 schema.sql；演示数据仅保留用户本人上传的两条带实拍图信息
 -- 示例账号：姓名 孟鑫杰，男，大三，计算机科学与技术4班，学号 2400303409
 --           账号 1145141919810 / 密码 123456
--- 其他账号：管理员 admin / Admin@123；普通用户 alice、bob、charlie / User@123
+-- 其他账号：仅保留管理员 admin / Admin@123 与示例用户 1145141919810 / 123456
 -- ============================================================
 
 USE campus_lost_found;
@@ -15,10 +15,7 @@ SET NAMES utf8mb4;
 -- ------------------------------------------------------------
 INSERT INTO sys_user (id, username, password, real_name, phone, gender, grade, major, class_name, student_no, role, status, created_at, updated_at) VALUES
 (1, 'admin',         '$2b$10$ht7lT1PdVVuqpbOogGR1xucgJZ5WW34/0QL964qAKpdJfxj98lgBu', '系统管理员', '13800000000', '保密', NULL, NULL, NULL, NULL, 'ADMIN', 1, DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
-(2, '1145141919810', '$2b$10$7k3v/./O04nfcvC2eJEOGu08wqONpVzJ/lwMwrzwncDH82aH3jbmW', '孟鑫杰',     '13812345678', '男', '大三', '计算机科学与技术', '4班', '2400303409', 'USER',  1, DATE_SUB(NOW(), INTERVAL 40 DAY), DATE_SUB(NOW(), INTERVAL 40 DAY)),
-(3, 'alice',         '$2b$10$K6doZG58pySmRErcRbTyge5BsYrU0yKGZaTwVg0kWCdak/3q1i3rq', '李思琪',     '13923456789', '女', '大三', '计算机科学与技术', '2班', '2400303201', 'USER',  1, DATE_SUB(NOW(), INTERVAL 35 DAY), DATE_SUB(NOW(), INTERVAL 35 DAY)),
-(4, 'bob',           '$2b$10$K6doZG58pySmRErcRbTyge5BsYrU0yKGZaTwVg0kWCdak/3q1i3rq', '王浩然',     '13734567890', '男', '大三', '计算机科学与技术', '4班', '2400303412', 'USER',  1, DATE_SUB(NOW(), INTERVAL 30 DAY), DATE_SUB(NOW(), INTERVAL 30 DAY)),
-(5, 'charlie',       '$2b$10$K6doZG58pySmRErcRbTyge5BsYrU0yKGZaTwVg0kWCdak/3q1i3rq', '陈雨桐',     '13645678901', '女', '大三', '计算机科学与技术', '1班', '2400303108', 'USER',  1, DATE_SUB(NOW(), INTERVAL 25 DAY), DATE_SUB(NOW(), INTERVAL 25 DAY));
+(2, '1145141919810', '$2b$10$7k3v/./O04nfcvC2eJEOGu08wqONpVzJ/lwMwrzwncDH82aH3jbmW', '孟鑫杰',     '13812345678', '男', '大三', '计算机科学与技术', '4班', '2400303409', 'USER',  1, DATE_SUB(NOW(), INTERVAL 40 DAY), DATE_SUB(NOW(), INTERVAL 40 DAY));
 
 -- ------------------------------------------------------------
 -- 2. 物品分类

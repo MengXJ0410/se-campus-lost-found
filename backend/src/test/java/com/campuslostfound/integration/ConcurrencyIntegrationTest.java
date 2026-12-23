@@ -61,7 +61,7 @@ class ConcurrencyIntegrationTest extends IntegrationTestSupport {
     void concurrentDuplicateClaimShouldCreateOnlyOne() throws Exception {
         String admin = adminToken();
         String alice = login("alice", USER_PASSWORD);
-        String bob = login("bob", USER_PASSWORD);
+        String bob = login("bobby", USER_PASSWORD);
         long postId = createPublishedPost(admin, alice, "并发重复认领-" + randomLetters(5)).path("id").asLong();
 
         List<HttpResult> results = runConcurrently(List.of(
@@ -72,7 +72,7 @@ class ConcurrencyIntegrationTest extends IntegrationTestSupport {
         assertEquals(1, countStatuses(results, 409), "另一次应返回 409: " + results);
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM claim_application WHERE post_id = ? AND claimant_id = "
-                        + "(SELECT id FROM sys_user WHERE username = 'bob')", Integer.class, postId);
+                        + "(SELECT id FROM sys_user WHERE username = 'bobby')", Integer.class, postId);
         assertEquals(1, count);
         assertEquals("PUBLISHED", postStatus(postId));
         assertEquals(List.of("PENDING"), claimStatusesOfPost(postId));
@@ -83,7 +83,7 @@ class ConcurrencyIntegrationTest extends IntegrationTestSupport {
     void concurrentApproveShouldPassOnlyOne() throws Exception {
         String admin = adminToken();
         String alice = login("alice", USER_PASSWORD);
-        String bob = login("bob", USER_PASSWORD);
+        String bob = login("bobby", USER_PASSWORD);
         String charlie = login("charlie", USER_PASSWORD);
         long postId = createPublishedPost(admin, alice, "并发审核-" + randomLetters(5)).path("id").asLong();
         long bobClaim = createClaimAndGetId(bob, postId, defaultProof(), "13734567890");
@@ -109,7 +109,7 @@ class ConcurrencyIntegrationTest extends IntegrationTestSupport {
     void concurrentCompleteVsCancelShouldBeConsistent() throws Exception {
         String admin = adminToken();
         String alice = login("alice", USER_PASSWORD);
-        String bob = login("bob", USER_PASSWORD);
+        String bob = login("bobby", USER_PASSWORD);
         for (int round = 0; round < 3; round++) {
             long postId = createPublishedPost(admin, alice, "并发完成撤销-" + randomLetters(5)).path("id").asLong();
             long claimId = createClaimAndGetId(bob, postId, defaultProof(), "13734567890");
@@ -140,7 +140,7 @@ class ConcurrencyIntegrationTest extends IntegrationTestSupport {
     void concurrentAdminOffShelfVsApproveShouldLeaveNoActiveClaim() throws Exception {
         String admin = adminToken();
         String alice = login("alice", USER_PASSWORD);
-        String bob = login("bob", USER_PASSWORD);
+        String bob = login("bobby", USER_PASSWORD);
         long postId = createPublishedPost(admin, alice, "并发下架审核-" + randomLetters(5)).path("id").asLong();
         long claimId = createClaimAndGetId(bob, postId, defaultProof(), "13734567890");
 

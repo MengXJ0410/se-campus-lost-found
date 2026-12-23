@@ -3,7 +3,7 @@
     <div class="admin-page__head">
       <div>
         <h1>用户管理</h1>
-        <p>维护系统用户账号、角色与启用状态，支持新增用户与重置登录密码。</p>
+        <p>维护系统用户账号、角色与启用状态，支持新增用户、重置登录密码与删除账号。</p>
       </div>
       <el-button type="primary" @click="openCreate">
         <el-icon style="margin-right: 5px"><Plus /></el-icon>新增用户
@@ -92,11 +92,19 @@
         <el-table-column label="最后登录" width="148">
           <template #default="{ row }">{{ formatDateTime(row.lastLoginAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column label="操作" width="196" fixed="right">
           <template #default="{ row }">
             <div class="table-actions">
               <button type="button" class="action-link" @click="openEdit(row)">编辑</button>
               <button type="button" class="action-link" @click="openReset(row)">重置密码</button>
+              <button
+                v-if="row.id !== auth.user?.id"
+                type="button"
+                class="action-link action-link--danger"
+                @click="deleteUser(row)"
+              >
+                删除
+              </button>
             </div>
           </template>
         </el-table-column>
@@ -203,7 +211,7 @@
 
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { InfoFilled, Plus, Search } from '@element-plus/icons-vue'
 import { adminApi } from '@/api'
 import { useAuthStore } from '@/stores/auth'
@@ -439,6 +447,29 @@ async function submitReset() {
     // 拦截器已提示
   } finally {
     resetting.value = false
+  }
+}
+
+async function handleDeleteUser(row) {
+  try {
+    await ElMessageBox.confirm(
+      `确定删除用户“${row.realName || row.username}（@${row.username}）”吗？删除后不可恢复；若该用户存在发布信息或认领记录，将无法删除。`,
+      '删除用户',
+      {
+        confirmButtonText: '确认删除',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+  } catch {
+    return
+  }
+  try {
+    await adminApi.deleteUser(row.id)
+    ElMessage.success(`已删除用户 ${row.username}`)
+    await loadUsers()
+  } catch {
+    await loadUsers()
   }
 }
 

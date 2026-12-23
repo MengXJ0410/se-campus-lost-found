@@ -63,7 +63,7 @@ mysql 客户端路径：
     --execute="source D:/se-kcsj/se-train-ticket/database/seed.sql"
 
 种子数据规模（重置后核对）：
-  sys_user 5（1 管理员 + 4 普通用户）
+  sys_user 2（1 管理员 + 1 示例用户）
   category 7
   campus_location 12（含实验室619、教室621）
   item_post 2（PUBLISHED 2：两条用户本人上传的带实拍图失物招领）
@@ -78,7 +78,6 @@ mysql 客户端路径：
   示例用户   账号 1145141919810 / 密码 123456
              姓名 孟鑫杰，男，大三，计算机科学与技术4班，学号 2400303409
   管理员     admin / Admin@123
-  其他用户   alice / bob / charlie，密码均为 User@123
   说明：注册、改密、管理员重置密码要求 6-32 位且同时包含字母和数字；
         示例账号 123456 仅因种子数据写入其 BCrypt 哈希而可直接登录。
         系统已移除电子邮箱字段，所有页面、接口、数据库均不含 email。
@@ -138,7 +137,7 @@ mysql 客户端路径：
 ----------------------------------------------------------------
 1) 初始化测试库 campus_lost_found_test（脚本 ASCII-only，兼容 PowerShell 5.1）：
    powershell -ExecutionPolicy Bypass -File scripts/init-test-db.ps1
-   预期输出包含：users=5, categories=7, locations=12, posts=2, claims=0
+   预期输出包含：users=2, categories=7, locations=12, posts=2, claims=0
 
 2) 运行后端全部测试（50 项：24 单元 + 26 集成/并发）：
    $env:JAVA_HOME = 'C:\Java\jdk-17'
@@ -154,9 +153,9 @@ mysql 客户端路径：
    测试会向测试库写入临时用户、信息、认领等数据；多次运行前建议重新执行
    scripts/init-test-db.ps1 保持种子基线（尤其涉及种子数据计数的断言）。
 
-3) 端到端接口冒烟（对运行中的后端与业务库，130 项检查）：
+3) 端到端接口冒烟（对运行中的后端与业务库，133 项检查）：
    powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
-   预期：Passed: 130 / Failed: 0 / ALL SMOKE CHECKS PASSED
+   预期：Passed: 133 / Failed: 0 / ALL SMOKE CHECKS PASSED
    脚本会创建临时用户、信息、认领、分类、地点并修改部分种子状态；
    演示前请重新执行 schema.sql + seed.sql 恢复干净种子数据（并重启后端）。
 
@@ -168,8 +167,9 @@ mysql 客户端路径：
      “发布者暂未上传图片”占位；“我的发布”对公示中信息提供“编辑 / 换图”，
      修改保存后立即生效无需重审。
    - 管理员 admin / Admin@123 登录后默认进入“审核首页”：先显示待审核信息（可通过/
-     驳回），下方显示信息大厅公示内容；数据看板、用户/信息/认领/分类/地点页面
-     均可从侧边栏进入并正常加载且无控制台错误。
+     驳回），下方显示信息大厅公示内容；用户管理支持新增、编辑、重置密码、启用/禁用
+     与删除账号；数据看板、用户/信息/认领/分类/地点页面均可从侧边栏进入并正常加载
+     且无控制台错误。
    - 最终 16 张界面截图保存在 docs/screenshots/。
 
 七、文档与日志
@@ -181,7 +181,7 @@ docs/02-系统设计说明书.md          架构、模块、安全、并发一�
 docs/03-详细设计说明书.md          类图、状态机、流程/顺序图、关键算法、前端设计
 docs/04-数据库设计说明书.md        E-R 图、7 张表数据字典、约束索引、种子数据
 docs/05-接口设计文档.md            通用约定、全部接口、示例、错误码
-docs/06-测试报告.md                50 项自动化 + 130 项冒烟 + 浏览器联调 + 缺陷记录
+docs/06-测试报告.md                50 项自动化 + 133 项冒烟 + 浏览器联调 + 缺陷记录
 docs/07-部署与运行指南.md          部署步骤、Nginx 示例、测试命令、常见问题、课程设计交付清单
 docs/08-课程设计报告.md            课程设计报告正文（含课程设计基本信息）
 docs/course-design/README.md       课程设计 Word 文档说明、交付清单与组员分工

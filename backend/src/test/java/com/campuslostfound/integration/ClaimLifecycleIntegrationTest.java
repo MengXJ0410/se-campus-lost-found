@@ -22,7 +22,7 @@ class ClaimLifecycleIntegrationTest extends IntegrationTestSupport {
     void fullClaimLifecycle() throws Exception {
         String admin = adminToken();
         String alice = login("alice", USER_PASSWORD);
-        String bob = login("bob", USER_PASSWORD);
+        String bob = login("bobby", USER_PASSWORD);
         String charlie = login("charlie", USER_PASSWORD);
         String title = "认领闭环测试-" + randomLetters(5);
         JsonNode created = createPublishedPost(admin, alice, title);
@@ -147,7 +147,7 @@ class ClaimLifecycleIntegrationTest extends IntegrationTestSupport {
     void approveOneShouldAutoRejectOtherPendingClaims() throws Exception {
         String admin = adminToken();
         String alice = login("alice", USER_PASSWORD);
-        String bob = login("bob", USER_PASSWORD);
+        String bob = login("bobby", USER_PASSWORD);
         String charlie = login("charlie", USER_PASSWORD);
         long postId = createPublishedPost(admin, alice, "并发审核自动驳回-" + randomLetters(5)).path("id").asLong();
 
@@ -183,7 +183,7 @@ class ClaimLifecycleIntegrationTest extends IntegrationTestSupport {
     void rejectAndCancelFlows() throws Exception {
         String admin = adminToken();
         String alice = login("alice", USER_PASSWORD);
-        String bob = login("bob", USER_PASSWORD);
+        String bob = login("bobby", USER_PASSWORD);
         long postId = createPublishedPost(admin, alice, "驳回与撤销测试-" + randomLetters(5)).path("id").asLong();
 
         long firstClaim = createClaimAndGetId(bob, postId, defaultProof(), "13734567890");
@@ -253,7 +253,7 @@ class ClaimLifecycleIntegrationTest extends IntegrationTestSupport {
         String admin = adminToken();
         String demo = demoToken();
         String alice = login("alice", USER_PASSWORD);
-        String bob = login("bob", USER_PASSWORD);
+        String bob = login("bobby", USER_PASSWORD);
         String charlie = login("charlie", USER_PASSWORD);
 
         String title = "管理端认领查询-" + randomLetters(5);

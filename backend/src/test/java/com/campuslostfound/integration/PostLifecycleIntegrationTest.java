@@ -124,7 +124,7 @@ class PostLifecycleIntegrationTest extends IntegrationTestSupport {
     void offShelfShouldClosePendingClaimsAndProtectOwnership() throws Exception {
         String admin = adminToken();
         String alice = login("alice", USER_PASSWORD);
-        String bob = login("bob", USER_PASSWORD);
+        String bob = login("bobby", USER_PASSWORD);
         String charlie = login("charlie", USER_PASSWORD);
         long postId = createPublishedPost(admin, alice, "测试下架关闭认领-" + randomLetters(5)).path("id").asLong();
 
@@ -156,7 +156,7 @@ class PostLifecycleIntegrationTest extends IntegrationTestSupport {
     void adminOffShelfReservedPostShouldCancelApprovedClaim() throws Exception {
         String admin = adminToken();
         String alice = login("alice", USER_PASSWORD);
-        String bob = login("bob", USER_PASSWORD);
+        String bob = login("bobby", USER_PASSWORD);
         long postId = createPublishedPost(admin, alice, "测试违规下架-" + randomLetters(5)).path("id").asLong();
         long claimId = createClaimAndGetId(bob, postId, defaultProof(), "13734567890");
         assertEquals(200, status(doPost("/api/claims/" + claimId + "/approve", alice, Map.of("approved", true))));

@@ -281,7 +281,7 @@ function Reset-DemoData {
         Show-LogTail $log
         return
     }
-    Write-Host "演示数据已重置：5 用户、7 分类、12 地点、2 条实拍图信息、0 认领、0 通知。" -ForegroundColor Green
+    Write-Host "演示数据已重置：2 用户、7 分类、12 地点、2 条实拍图信息、0 认领、0 通知。" -ForegroundColor Green
 }
 
 Write-Host "正在检查运行环境..." -ForegroundColor DarkGray

@@ -105,10 +105,12 @@ async function submit() {
     await auth.login({ username: form.username.trim(), password: form.password })
     ElMessage.success(`欢迎回来，${auth.displayName}`)
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
-    if (redirect && redirect.startsWith('/')) {
+    if (auth.isAdmin) {
+      router.replace(redirect.startsWith('/admin') ? redirect : '/admin/home')
+    } else if (redirect && redirect.startsWith('/')) {
       router.replace(redirect)
     } else {
-      router.replace(auth.isAdmin ? '/admin' : '/')
+      router.replace('/')
     }
   } catch {
     // 错误提示已由请求拦截器统一展示

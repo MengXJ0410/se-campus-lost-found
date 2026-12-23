@@ -66,10 +66,10 @@ mysql 客户端路径：
   sys_user 5（1 管理员 + 4 普通用户）
   category 7
   campus_location 12（含实验室619、教室621）
-  item_post 18（PUBLISHED 12 / RESERVED 1 / COMPLETED 2 / PENDING_REVIEW 1 / REJECTED 1 / OFF_SHELF 1）
-  item_image 2（仅两张用户提供的真实实拍图：小米充电宝、OPPO 蓝牙耳机；其余信息无图，由发布者上传真实图片）
-  claim_application 7
-  notification 8
+  item_post 2（PUBLISHED 2：两条用户本人上传的带实拍图失物招领）
+  item_image 2（仅两张用户提供的真实实拍图：小米充电宝、OPPO 蓝牙耳机）
+  claim_application 0（由实际认领操作产生）
+  notification 0（由实际业务操作产生）
   种子实拍图文件：backend/src/main/resources/static/uploads/images/seed-xiaomi-powerbank-619.jpg
                   backend/src/main/resources/static/uploads/images/seed-oppo-earbuds-621.jpg
   后端 WebConfig 将 /uploads/** 先映射运行时上传目录，找不到时回退到 classpath:/static/uploads/（种子实拍图随 jar 提供）。
@@ -86,8 +86,8 @@ mysql 客户端路径：
 四、后端本地配置与启动
 ----------------------------------------------------------------
 0) 一键启动（推荐，Windows）：
-   双击项目根目录 start-demo.bat，或在终端执行：
-     D:\se-kcsj\se-train-ticket\start-demo.bat
+   双击项目根目录 启动器.bat，或在终端执行：
+     D:\se-kcsj\se-train-ticket\启动器.bat
    自动清理上次遗留进程、动态选择端口（MySQL 13307-13350 / 后端 8080-8099 /
    前端 5173-5199）、构建缺失 jar、启动并打开浏览器，同时新开“后端数据流监控”
    窗口实时查看 API 请求/响应与 SQL 日志；启动后进入数字菜单（顶部直接显示各服务
@@ -138,7 +138,7 @@ mysql 客户端路径：
 ----------------------------------------------------------------
 1) 初始化测试库 campus_lost_found_test（脚本 ASCII-only，兼容 PowerShell 5.1）：
    powershell -ExecutionPolicy Bypass -File scripts/init-test-db.ps1
-   预期输出包含：users=5, categories=7, locations=12, posts=18, claims=7
+   预期输出包含：users=5, categories=7, locations=12, posts=2, claims=0
 
 2) 运行后端全部测试（50 项：24 单元 + 26 集成/并发）：
    $env:JAVA_HOME = 'C:\Java\jdk-17'
@@ -163,12 +163,13 @@ mysql 客户端路径：
 4) 浏览器联调要点：
    - 示例账号 1145141919810 / 123456 登录，个人中心展示孟鑫杰、男、大三、
      计算机科学与技术4班、学号 2400303409，无电子邮箱字段。
-   - 种子数据包含两条带真实实拍图的公示信息（实验室619倒数第三排小米充电宝、
-     教室621窗台 OPPO 蓝牙耳机），卡片与详情展示实拍图；其余信息无图时显示
+   - 种子数据仅保留两条带真实实拍图的公示信息（实验室619倒数第三排小米充电宝、
+     教室621窗台 OPPO 蓝牙耳机），卡片与详情展示实拍图；新发布信息未上传图片时显示
      “发布者暂未上传图片”占位；“我的发布”对公示中信息提供“编辑 / 换图”，
      修改保存后立即生效无需重审。
-   - 管理员 admin / Admin@123 登录后台，数据看板、用户/信息/认领/分类/地点
-     页面均正常加载且无控制台错误。
+   - 管理员 admin / Admin@123 登录后默认进入“审核首页”：先显示待审核信息（可通过/
+     驳回），下方显示信息大厅公示内容；数据看板、用户/信息/认领/分类/地点页面
+     均可从侧边栏进入并正常加载且无控制台错误。
    - 最终 16 张界面截图保存在 docs/screenshots/。
 
 七、文档与日志

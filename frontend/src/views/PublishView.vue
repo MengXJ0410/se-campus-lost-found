@@ -148,15 +148,6 @@
           </el-form>
 
           <aside class="publish-aside">
-            <section class="card guide-card">
-              <h3><el-icon><InfoFilled /></el-icon> 发布小贴士</h3>
-              <ul>
-                <li><strong>标题具体</strong>：写清物品名称与显著特征，比“捡到一个东西”更容易被找到。</li>
-                <li><strong>描述克制</strong>：保留一两个只有物主知道的细节，用于认领时核对，防止冒领。</li>
-                <li><strong>保护隐私</strong>：不要在公开描述中填写完整学号、身份证号、银行卡号等敏感信息。</li>
-                <li><strong>审核流程</strong>：提交后信息进入“待审核”，管理员审核通过后才会在信息大厅公示。</li>
-              </ul>
-            </section>
             <section class="card flow-card">
               <h4>发布后的流程</h4>
               <div class="flow-step"><span>1</span><p>管理员审核信息内容</p></div>
@@ -181,7 +172,6 @@ import {
   Check,
   CircleCheck,
   Close,
-  InfoFilled,
   Location,
   Search,
   Warning,
@@ -748,39 +738,6 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.guide-card {
-  padding: 20px 19px 18px;
-  background: linear-gradient(160deg, #fffaf0 0%, #fff 100%);
-  border-color: #f5e7cb;
-  box-shadow: none;
-}
-
-.guide-card h3 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 11px;
-  font-size: 14px;
-  font-weight: 700;
-  color: #9a5b05;
-}
-
-.guide-card ul {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.guide-card li {
-  font-size: 12px;
-  line-height: 1.75;
-  color: var(--ink-600);
-}
-
-.guide-card li strong {
-  color: var(--ink-800);
 }
 
 .flow-card {

@@ -113,15 +113,6 @@
               </el-select>
             </div>
           </div>
-
-          <div class="tips-card card">
-            <div class="tips-card__title"><el-icon><InfoFilled /></el-icon> 温馨提示</div>
-            <ul>
-              <li>信息大厅仅展示已通过管理员审核且正在公示的信息。</li>
-              <li>认领他人拾获的物品时，请尽量详细描述物品特征、丢失经过等归属证明。</li>
-              <li>物品交接建议选择图书馆、食堂等公共场所，注意保护个人隐私与财物安全。</li>
-            </ul>
-          </div>
         </aside>
 
         <!-- 结果区 -->
@@ -176,7 +167,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { InfoFilled, Plus, Search } from '@element-plus/icons-vue'
+import { Plus, Search } from '@element-plus/icons-vue'
 import PostCard from '@/components/PostCard.vue'
 import { categoryApi, locationApi, postApi } from '@/api'
 import { POST_TYPES, POST_TYPE_MAP } from '@/constants'
@@ -523,48 +514,6 @@ onMounted(async () => {
 .date-apply {
   width: 100%;
   margin-top: 9px;
-}
-
-.tips-card {
-  padding: 18px 18px 16px;
-  background: linear-gradient(160deg, #fffaf0 0%, #fff 100%);
-  border-color: #f5e7cb;
-  box-shadow: none;
-}
-
-.tips-card__title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #9a5b05;
-}
-
-.tips-card ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.tips-card li {
-  position: relative;
-  padding-left: 13px;
-  font-size: 12px;
-  line-height: 1.75;
-  color: var(--ink-600);
-}
-
-.tips-card li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 8px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #e3a63a;
 }
 
 .posts-main {

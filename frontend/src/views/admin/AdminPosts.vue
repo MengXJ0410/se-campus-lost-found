@@ -7,6 +7,12 @@
       </div>
     </div>
 
+    <div v-if="pendingCount > 0" class="pending-banner">
+      <el-icon><InfoFilled /></el-icon>
+      <span>当前有 <b>{{ pendingCount }}</b> 条信息待审核，请优先处理。</span>
+      <el-button type="primary" size="small" @click="showPending">只看待审核</el-button>
+    </div>
+
     <div class="filter-card">
       <div class="filter-item">
         <label>关键词</label>
@@ -210,6 +216,7 @@ import { formatDateTime } from '@/utils/format'
 const loading = ref(false)
 const list = ref([])
 const total = ref(0)
+const pendingCount = ref(0)
 const categories = ref([])
 const query = reactive({ keyword: '', status: '', postType: '', categoryId: null, page: 1, size: 10 })
 
@@ -258,12 +265,31 @@ async function loadList() {
       query.page = Math.max(1, Math.ceil(total.value / query.size))
       await loadList()
     }
+    loadPendingCount()
   } catch {
     list.value = []
     total.value = 0
   } finally {
     loading.value = false
   }
+}
+
+async function loadPendingCount() {
+  try {
+    const data = await adminApi.posts({ status: 'PENDING_REVIEW', page: 1, size: 1 })
+    pendingCount.value = data.total || 0
+  } catch {
+    pendingCount.value = 0
+  }
+}
+
+function showPending() {
+  query.keyword = ''
+  query.status = 'PENDING_REVIEW'
+  query.postType = ''
+  query.categoryId = null
+  query.page = 1
+  loadList()
 }
 
 function search() {
@@ -388,6 +414,22 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.pending-banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 15px;
+  border: 1px solid #f0d7a8;
+  border-radius: 13px;
+  background: #fff8eb;
+  color: #8f5607;
+  font-size: 13px;
+}
+
+.pending-banner .el-button {
+  margin-left: auto;
+}
+
 .post-cell {
   display: flex;
   align-items: center;

@@ -2,11 +2,15 @@
   <div class="admin-shell">
     <aside class="admin-sidebar" :class="{ 'is-open': sidebarOpen }">
       <div class="admin-sidebar__brand">
-        <BrandLogo light to="/admin/dashboard" />
+        <BrandLogo light to="/admin/home" />
       </div>
 
       <nav class="admin-nav" aria-label="管理后台导航">
         <span class="admin-nav__label">工作台</span>
+        <router-link to="/admin/home" class="admin-nav__item" :class="{ active: isActive('/admin/home') }">
+          <el-icon><DocumentChecked /></el-icon>
+          <span>审核首页</span>
+        </router-link>
         <router-link to="/admin/dashboard" class="admin-nav__item" :class="{ active: isActive('/admin/dashboard') }">
           <el-icon><DataAnalysis /></el-icon>
           <span>数据看板</span>
@@ -96,6 +100,7 @@ import {
   Collection,
   DataAnalysis,
   Document,
+  DocumentChecked,
   Expand,
   Location,
   SwitchButton,

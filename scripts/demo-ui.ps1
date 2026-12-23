@@ -257,6 +257,13 @@ function Reset-DemoData {
     Write-Host ""
     Write-Host "警告：重置演示数据会清空当前业务数据并恢复初始种子库。" -ForegroundColor Yellow
     $confirm = Read-Host "确认重置请输入 Y 并按回车（直接回车取消）"
+    if ($null -eq $confirm) {
+        Write-Host ""
+        Write-Host "控制台输入已结束，自动退出并停止全部服务..." -ForegroundColor Yellow
+        Stop-Services
+        exit 0
+    }
+    $confirm = $confirm.ToString().Trim()
     if ($confirm -ne "Y" -and $confirm -ne "y") {
         Write-Host "已取消重置。"
         return
@@ -274,7 +281,7 @@ function Reset-DemoData {
         Show-LogTail $log
         return
     }
-    Write-Host "演示数据已重置：5 用户、7 分类、12 地点、18 信息、2 张实拍图、7 认领、8 通知。" -ForegroundColor Green
+    Write-Host "演示数据已重置：5 用户、7 分类、12 地点、2 条实拍图信息、0 认领、0 通知。" -ForegroundColor Green
 }
 
 Write-Host "正在检查运行环境..." -ForegroundColor DarkGray
@@ -288,8 +295,21 @@ if (-not (Start-AllServices)) {
 
 while ($true) {
     Show-Menu
-    $choice = Read-Host "请输入数字并按回车"
-    $choice = if ($null -eq $choice) { "" } else { $choice.ToString().Trim() }
+    try {
+        $choice = Read-Host "请输入数字并按回车"
+    } catch {
+        Write-Host ""
+        Write-Host "控制台输入已结束，自动退出并停止全部服务..." -ForegroundColor Yellow
+        Stop-Services
+        exit 0
+    }
+    if ($null -eq $choice) {
+        Write-Host ""
+        Write-Host "控制台输入已结束，自动退出并停止全部服务..." -ForegroundColor Yellow
+        Stop-Services
+        exit 0
+    }
+    $choice = $choice.ToString().Trim()
     switch ($choice) {
         "1" {
             Write-Host ""

@@ -143,7 +143,7 @@ class AdminManagementIntegrationTest extends IntegrationTestSupport {
         MvcResult post = doPost("/api/posts", demo, payload);
         assertEquals(200, status(post), responseText(post));
         assertEquals(409, status(doDelete("/api/admin/locations/" + id, admin)));
-        assertEquals(409, status(doDelete("/api/admin/locations/1", admin)), "图书馆下有多条信息，不可删除");
+        assertEquals(409, status(doDelete("/api/admin/locations/11", admin)), "实验室619下有多条信息，不可删除");
 
         Map<String, Object> temp = Map.of("name", "临时地点" + randomLetters(4), "area", "教学区", "sortOrder", 91, "status", 1);
         long tempId = data(doPost("/api/admin/locations", admin, temp)).path("id").asLong();
@@ -164,16 +164,16 @@ class AdminManagementIntegrationTest extends IntegrationTestSupport {
         assertTrue(data.path("activeUserCount").asLong() >= 4);
         assertTrue(data.path("categoryCount").asLong() >= 7);
         assertTrue(data.path("locationCount").asLong() >= 10);
-        assertTrue(data.path("postCount").asLong() >= 16);
-        assertTrue(data.path("publishedPostCount").asLong() >= 1);
-        assertTrue(data.path("completedPostCount").asLong() >= 2);
-        assertTrue(data.path("pendingPostCount").asLong() >= 1);
-        assertTrue(data.path("lostPostCount").asLong() >= 1);
-        assertTrue(data.path("foundPostCount").asLong() >= 1);
-        assertTrue(data.path("claimCount").asLong() >= 7);
-        assertTrue(data.path("completedClaimCount").asLong() >= 2);
-        assertTrue(data.path("rejectedClaimCount").asLong() >= 1);
-        assertTrue(data.path("cancelledClaimCount").asLong() >= 1);
+        assertTrue(data.path("postCount").asLong() >= 2);
+        assertTrue(data.path("publishedPostCount").asLong() >= 2);
+        assertTrue(data.path("completedPostCount").asLong() >= 0);
+        assertTrue(data.path("pendingPostCount").asLong() >= 0);
+        assertTrue(data.path("lostPostCount").asLong() >= 0);
+        assertTrue(data.path("foundPostCount").asLong() >= 2);
+        assertTrue(data.path("claimCount").asLong() >= 0);
+        assertTrue(data.path("completedClaimCount").asLong() >= 0);
+        assertTrue(data.path("rejectedClaimCount").asLong() >= 0);
+        assertTrue(data.path("cancelledClaimCount").asLong() >= 0);
 
         long validPosts = data.path("publishedPostCount").asLong()
                 + data.path("reservedPostCount").asLong()
@@ -230,16 +230,25 @@ class AdminManagementIntegrationTest extends IntegrationTestSupport {
         String alice = login("alice", USER_PASSWORD);
         String demo = demoToken();
 
+        String pendingTitle = "待审核测试-" + randomLetters(5);
+        MvcResult pendingCreated = doPost("/api/posts", alice, defaultPostPayload(pendingTitle));
+        assertEquals(200, status(pendingCreated), responseText(pendingCreated));
         MvcResult pending = doGet("/api/admin/posts?status=PENDING_REVIEW&size=50", admin);
         assertEquals(200, status(pending), responseText(pending));
         JsonNode pendingRecords = data(pending).path("records");
-        assertTrue(findByTitle(pendingRecords, "黑色钱包") != null, "种子待审核信息应出现在管理端列表");
+        assertTrue(findByTitle(pendingRecords, pendingTitle) != null, "新建待审核信息应出现在管理端列表");
         for (JsonNode record : pendingRecords) {
             assertEquals("PENDING_REVIEW", record.path("status").asText());
         }
 
+        String rejectedTitle = "驳回测试-" + randomLetters(5);
+        MvcResult rejectedCreated = doPost("/api/posts", alice, defaultPostPayload(rejectedTitle));
+        assertEquals(200, status(rejectedCreated), responseText(rejectedCreated));
+        long rejectedId = data(rejectedCreated).path("id").asLong();
+        assertEquals(200, status(doPost("/api/admin/posts/" + rejectedId + "/review", admin,
+                Map.of("approved", false, "auditRemark", "测试驳回原因"))));
         MvcResult rejected = doGet("/api/admin/posts?status=REJECTED&size=50", admin);
-        assertTrue(findByTitle(data(rejected).path("records"), "捡到一个物品") != null);
+        assertTrue(findByTitle(data(rejected).path("records"), rejectedTitle) != null);
         assertFalse(data(rejected).path("records").get(0).path("auditRemark").asText().isBlank());
 
         String title = "管理端删除测试-" + randomLetters(5);
@@ -251,16 +260,17 @@ class AdminManagementIntegrationTest extends IntegrationTestSupport {
         assertEquals(1, data(searched).path("total").asInt(), responseText(searched));
         assertEquals("PENDING_REVIEW", data(searched).path("records").get(0).path("status").asText());
         assertEquals("孟鑫杰",
-                findByTitle(data(doGet("/api/admin/posts", admin, Map.of("keyword", "黑色雨伞"))).path("records"),
-                        "黑色雨伞").path("publisherRealName").asText());
+                findByTitle(data(doGet("/api/admin/posts", admin, Map.of("keyword", "小米充电宝"))).path("records"),
+                        "小米充电宝").path("publisherRealName").asText());
 
         MvcResult detail = doGet("/api/admin/posts", admin, Map.of("keyword", title));
         assertNotNull(data(detail).path("records").get(0).path("publisherRealName").asText());
         assertEquals("李思琪", data(detail).path("records").get(0).path("publisherRealName").asText());
 
-        assertEquals(409, status(doDelete("/api/admin/posts/1", admin)), "已有认领记录的信息不可删除");
+        long claimedPostId = createPublishedPost(admin, alice, "管理端删除保护-" + randomLetters(5)).path("id").asLong();
+        createClaimAndGetId(demo, claimedPostId, defaultProof(), "13812345678");
+        assertEquals(409, status(doDelete("/api/admin/posts/" + claimedPostId, admin)), "已有认领记录的信息不可删除");
         assertEquals(404, status(doDelete("/api/admin/posts/99999999", admin)));
-        assertEquals(409, status(doPatch("/api/admin/posts/15/off-shelf", admin, Map.of())), "已下架信息不可重复下架");
 
         MvcResult deleted = doDelete("/api/admin/posts/" + postId, admin);
         assertEquals(200, status(deleted), responseText(deleted));

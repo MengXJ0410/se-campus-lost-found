@@ -8,18 +8,6 @@
         <div class="hero__copy">
           <span class="hero__eyebrow"><i></i>LIANGXUN LOST &amp; FOUND · 校园失物招领</span>
           <h1>让每一件失物，<br /><em>都能找到回家的路</em></h1>
-          <p>
-            连接失主与拾获者的校园公益平台。发布寻物启事或失物招领，按类别、地点与时间快速检索，在线提交认领申请与归属证明，让每一次归还都清晰、安心。
-          </p>
-          <div class="hero__metrics">
-            <div><strong class="num">{{ stats.publishedCount }}</strong><span>条公示信息</span></div>
-            <i></i>
-            <div><strong class="num">{{ stats.categoryCount }}</strong><span>个物品分类</span></div>
-            <i></i>
-            <div><strong class="num">{{ stats.locationCount }}</strong><span>个校园地点</span></div>
-            <i></i>
-            <div><strong class="num">100%</strong><span>站内流程闭环</span></div>
-          </div>
           <div class="hero__actions">
             <router-link to="/publish">
               <el-button type="primary" size="large">发布失物 / 招领 <el-icon class="el-icon--right"><ArrowRight /></el-icon></el-button>
@@ -116,19 +104,6 @@
               <span>立即查询</span>
             </button>
           </form>
-
-          <div class="search-quick">
-            <span class="search-quick__label">热门分类</span>
-            <button
-              v-for="c in categories.slice(0, 6)"
-              :key="c.id"
-              type="button"
-              class="chip"
-              @click="searchCategory(c)"
-            >
-              {{ c.name }}<small>{{ c.postCount || 0 }}</small>
-            </button>
-          </div>
         </div>
       </div>
     </section>
@@ -199,66 +174,13 @@
         </div>
       </div>
     </section>
-
-    <!-- Steps -->
-    <section class="home-section steps-section">
-      <div class="container">
-        <div class="steps-panel">
-          <div class="steps-panel__intro">
-            <span class="section-heading__eyebrow">HOW IT WORKS</span>
-            <h2>四步，让物品回到主人身边</h2>
-            <p>从发布到交接，每一步都有记录、有通知。管理员审核信息内容，发布者审核认领证明，公开透明的流程让善意更安心。</p>
-            <router-link to="/publish">
-              <el-button type="primary" size="large">立即发布信息 <el-icon class="el-icon--right"><ArrowRight /></el-icon></el-button>
-            </router-link>
-          </div>
-          <div class="steps-grid">
-            <div v-for="(step, index) in steps" :key="step.title" class="step-item">
-              <span class="step-item__no num">0{{ index + 1 }}</span>
-              <h3>{{ step.title }}</h3>
-              <p>{{ step.desc }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features -->
-    <section class="home-section features-section">
-      <div class="container">
-        <div class="section-heading">
-          <div>
-            <span class="section-heading__eyebrow">WHY LIANGXUN</span>
-            <h2>为校园里的每一次归还保驾护航</h2>
-            <p>专注失物招领核心流程，把简单留给同学，把严谨留给系统。</p>
-          </div>
-        </div>
-        <div class="feature-grid">
-          <div v-for="feature in features" :key="feature.title" class="feature-card card">
-            <span class="feature-card__icon"><el-icon><component :is="feature.icon" /></el-icon></span>
-            <h3>{{ feature.title }}</h3>
-            <p>{{ feature.desc }}</p>
-          </div>
-        </div>
-      </div>
-    </section>
   </div>
 </template>
 
 <script setup>
-import { markRaw, onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import {
-  ArrowRight,
-  Bell,
-  CircleCheck,
-  Clock,
-  Collection,
-  InfoFilled,
-  Location,
-  Search,
-  Tickets
-} from '@element-plus/icons-vue'
+import { ArrowRight, Bell, CircleCheck, Clock, InfoFilled, Location, Search } from '@element-plus/icons-vue'
 import PostCard from '@/components/PostCard.vue'
 import { categoryApi, locationApi, postApi } from '@/api'
 import { POST_TYPES } from '@/constants'
@@ -270,38 +192,7 @@ const locations = ref([])
 const hotLocations = ref([])
 const latestPosts = ref([])
 const loadingPosts = ref(true)
-const stats = reactive({ publishedCount: 0, categoryCount: 0, locationCount: 0 })
 const form = reactive({ keyword: '', postType: '', categoryId: null, locationId: null })
-
-const steps = [
-  { title: '发布信息', desc: '失主发布寻物启事，拾获者发布失物招领，填写分类、地点、时间与物品特征并上传图片。' },
-  { title: '浏览查询', desc: '按关键词、类型、分类、地点与时间范围检索，快速找到与自己物品匹配的信息。' },
-  { title: '提交认领', desc: '在信息详情页提交认领申请，说明物品归属特征与联系方式，等待发布者审核。' },
-  { title: '审核交接', desc: '发布者核对证明并选择通过或驳回，双方线下交接后由发布者确认归还，流程完成。' }
-]
-
-const features = [
-  {
-    icon: markRaw(Collection),
-    title: '分类检索清晰',
-    desc: '物品分类与校园地点由管理员统一维护，支持关键词、类型、时间等多条件组合查询。'
-  },
-  {
-    icon: markRaw(CircleCheck),
-    title: '双重审核更安心',
-    desc: '信息经管理员审核后公示；同一信息同一时间只允许一条认领通过，避免误领与重复认领。'
-  },
-  {
-    icon: markRaw(Bell),
-    title: '站内通知不遗漏',
-    desc: '申请提交、审核结果、撤销与交接完成都会生成站内消息，未读数量在导航栏实时提醒。'
-  },
-  {
-    icon: markRaw(Tickets),
-    title: '全流程可追踪',
-    desc: '从待审核、公示中、交接中到已完成，信息与认领状态清晰可查，管理端提供数据统计。'
-  }
-]
 
 function handleSearch() {
   const query = {}
@@ -310,10 +201,6 @@ function handleSearch() {
   if (form.categoryId) query.categoryId = String(form.categoryId)
   if (form.locationId) query.locationId = String(form.locationId)
   router.push({ name: 'posts', query })
-}
-
-function searchCategory(category) {
-  router.push({ name: 'posts', query: { categoryId: String(category.id) } })
 }
 
 function searchLocation(loc) {
@@ -332,9 +219,6 @@ onMounted(async () => {
     locations.value = locs || []
     hotLocations.value = hot || []
     latestPosts.value = posts?.records || []
-    stats.categoryCount = categories.value.length
-    stats.locationCount = locations.value.length
-    stats.publishedCount = posts?.total || 0
   } catch {
     // 错误提示由请求拦截器统一展示，页面其余内容仍可浏览
   } finally {
@@ -439,46 +323,6 @@ onMounted(async () => {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-
-.hero__copy > p {
-  max-width: 530px;
-  margin-top: 20px;
-  font-size: 15.5px;
-  line-height: 1.9;
-  color: rgba(219, 244, 240, 0.76);
-}
-
-.hero__metrics {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  margin-top: 32px;
-}
-
-.hero__metrics div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.hero__metrics strong {
-  font-size: 27px;
-  line-height: 1.1;
-  font-weight: 700;
-  color: #fff;
-}
-
-.hero__metrics span {
-  font-size: 12px;
-  color: rgba(200, 236, 230, 0.62);
-  white-space: nowrap;
-}
-
-.hero__metrics > i {
-  width: 1px;
-  height: 32px;
-  background: rgba(255, 255, 255, 0.14);
 }
 
 .hero__actions {
@@ -839,49 +683,6 @@ onMounted(async () => {
   box-shadow: 0 16px 28px rgba(16, 125, 121, 0.32);
 }
 
-.search-quick {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 15px;
-  border-top: 1px solid var(--line);
-}
-
-.search-quick__label {
-  margin-right: 2px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-500);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 29px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--ink-600);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.16s ease;
-}
-
-.chip small {
-  font-size: 10.5px;
-  color: var(--ink-400);
-}
-
-.chip:hover {
-  border-color: #8fd3c6;
-  color: #0e7d72;
-  background: #f2fbf9;
-}
-
 /* ================= Home sections ================= */
 .home-section {
   padding: 66px 0 0;
@@ -999,154 +800,6 @@ onMounted(async () => {
   min-height: 280px;
 }
 
-/* Steps */
-.steps-section {
-  padding-top: 70px;
-}
-
-.steps-panel {
-  position: relative;
-  display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: 46px;
-  padding: 44px 46px;
-  overflow: hidden;
-  border-radius: 26px;
-  color: #fff;
-  background:
-    radial-gradient(480px 280px at 90% 10%, rgba(56, 196, 160, 0.28), transparent 65%),
-    linear-gradient(140deg, #07282f 0%, #093b46 52%, #0d5360 100%);
-  box-shadow: 0 26px 56px rgba(6, 36, 42, 0.2);
-}
-
-.steps-panel::after {
-  content: '';
-  position: absolute;
-  right: -90px;
-  bottom: -120px;
-  width: 320px;
-  height: 320px;
-  border: 1px dashed rgba(255, 255, 255, 0.13);
-  border-radius: 50%;
-}
-
-.steps-panel__intro {
-  position: relative;
-  z-index: 1;
-}
-
-.steps-panel .section-heading__eyebrow {
-  color: #8fe3d0;
-}
-
-.steps-panel__intro h2 {
-  font-size: 30px;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-}
-
-.steps-panel__intro p {
-  margin: 14px 0 26px;
-  font-size: 14px;
-  line-height: 1.9;
-  color: rgba(219, 244, 240, 0.72);
-}
-
-.steps-grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px 28px;
-}
-
-.step-item {
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.step-item__no {
-  display: inline-block;
-  margin-bottom: 8px;
-  font-size: 20px;
-  font-weight: 700;
-  color: #7fe2cc;
-}
-
-.step-item h3 {
-  font-size: 16px;
-  font-weight: 700;
-  color: #fff;
-}
-
-.step-item p {
-  margin-top: 6px;
-  font-size: 12.5px;
-  line-height: 1.8;
-  color: rgba(214, 240, 236, 0.65);
-}
-
-/* Features */
-.features-section {
-  padding-bottom: 30px;
-}
-
-.feature-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-}
-
-.feature-card {
-  padding: 24px 22px;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
-}
-
-.feature-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-}
-
-.feature-card__icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  margin-bottom: 16px;
-  border-radius: 14px;
-  background: #e8f7f3;
-  color: #0f8f7a;
-  font-size: 22px;
-}
-
-.feature-card:nth-child(2) .feature-card__icon {
-  background: var(--accent-soft);
-  color: #c97b05;
-}
-
-.feature-card:nth-child(3) .feature-card__icon {
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-.feature-card:nth-child(4) .feature-card__icon {
-  background: var(--violet-soft);
-  color: var(--violet);
-}
-
-.feature-card h3 {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink-900);
-}
-
-.feature-card p {
-  margin-top: 8px;
-  font-size: 13px;
-  line-height: 1.85;
-  color: var(--ink-500);
-}
-
 /* ================= Responsive ================= */
 @media (max-width: 1120px) {
   .hero__inner {
@@ -1158,16 +811,8 @@ onMounted(async () => {
     display: none;
   }
 
-  .hero__copy > p {
-    max-width: 620px;
-  }
-
   .post-grid {
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  .feature-grid {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -1188,12 +833,6 @@ onMounted(async () => {
     grid-column: 1 / 3;
   }
 
-  .steps-panel {
-    grid-template-columns: 1fr;
-    gap: 30px;
-    padding: 34px 28px;
-  }
-
   .location-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -1210,15 +849,6 @@ onMounted(async () => {
 
   .hero__copy h1 {
     font-size: 33px;
-  }
-
-  .hero__metrics {
-    flex-wrap: wrap;
-    gap: 14px 18px;
-  }
-
-  .hero__metrics > i {
-    display: none;
   }
 
   .search-section {
@@ -1245,16 +875,7 @@ onMounted(async () => {
   }
 
   .location-grid,
-  .post-grid,
-  .feature-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .steps-panel {
-    padding: 28px 20px;
-  }
-
-  .steps-grid {
+  .post-grid {
     grid-template-columns: 1fr;
   }
 

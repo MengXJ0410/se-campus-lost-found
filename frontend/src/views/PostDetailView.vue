@@ -152,15 +152,6 @@
               <div class="publisher-card__line"><span>发布时间</span><b>{{ formatDateTime(post.createdAt) }}</b></div>
               <div class="publisher-card__line"><span>联系方式</span><b>提交认领后由发布者联系</b></div>
             </section>
-
-            <section class="card tips-card">
-              <h3><el-icon><InfoFilled /></el-icon> 安全交接提示</h3>
-              <ul>
-                <li>建议在图书馆、食堂、教学楼值班室等公共场所交接物品。</li>
-                <li>认领通过后请及时通过申请中填写的联系电话与对方约定交接时间。</li>
-                <li>交接完成后由发布者点击“确认已归还”，流程即正式完成。</li>
-              </ul>
-            </section>
           </aside>
         </div>
       </template>
@@ -792,48 +783,6 @@ onMounted(loadPost)
   font-weight: 500;
   color: var(--ink-700);
   text-align: right;
-}
-
-.tips-card {
-  padding: 18px 20px;
-  background: linear-gradient(160deg, #fffaf0 0%, #fff 100%);
-  border-color: #f5e7cb;
-  box-shadow: none;
-}
-
-.tips-card h3 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #9a5b05;
-}
-
-.tips-card ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.tips-card li {
-  position: relative;
-  padding-left: 13px;
-  font-size: 12px;
-  line-height: 1.75;
-  color: var(--ink-600);
-}
-
-.tips-card li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 8px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #e3a63a;
 }
 
 /* 对话框 */

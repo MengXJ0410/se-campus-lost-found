@@ -128,7 +128,7 @@ foreach ($p in $publicPosts.Body.data.records) {
     if ($p.status -ne "PUBLISHED") { $allPublished = $false }
     if ($null -ne $p.coverImage -and $p.coverImage -ne "") { $photoSeeds++ }
 }
-Check ($publicPosts.Status -eq 200 -and $publicPosts.Body.data.total -ge 10) "Public post list returns seeded published posts"
+Check ($publicPosts.Status -eq 200 -and $publicPosts.Body.data.total -ge 2) "Public post list returns seeded published posts"
 Check ($allPublished) "Public post list only contains PUBLISHED records"
 Check ($photoSeeds -eq 2) "Only the two provided real-photo seed posts have cover images"
 
@@ -160,24 +160,24 @@ $detailBefore = Invoke-Api -Method GET -Path "/posts/1"
 $viewsBefore = [int]$detailBefore.Body.data.viewCount
 $detailAfter = Invoke-Api -Method GET -Path "/posts/1"
 Check ($detailAfter.Status -eq 200 -and [int]$detailAfter.Body.data.viewCount -eq ($viewsBefore + 1)) "Public detail increments view count"
-Check ($detailAfter.Body.data.images.Count -eq 0) "Seed post detail has zero images"
+Check ($detailAfter.Body.data.images.Count -eq 1) "Seed post detail returns its real image"
 
-$byType = Invoke-Api -Method GET -Path "/posts?postType=LOST&size=50"
+$byType = Invoke-Api -Method GET -Path "/posts?postType=FOUND&size=50"
 $typeOk = $true
-foreach ($p in $byType.Body.data.records) { if ($p.postType -ne "LOST") { $typeOk = $false } }
-Check ($byType.Status -eq 200 -and $byType.Body.data.total -ge 1 -and $typeOk) "Filter by postType=LOST works"
+foreach ($p in $byType.Body.data.records) { if ($p.postType -ne "FOUND") { $typeOk = $false } }
+Check ($byType.Status -eq 200 -and $byType.Body.data.total -ge 2 -and $typeOk) "Filter by postType=FOUND works"
 
 $byCategory = Invoke-Api -Method GET -Path "/posts?categoryId=2&size=50"
 $catOk = $true
 foreach ($p in $byCategory.Body.data.records) { if ([int]$p.categoryId -ne 2) { $catOk = $false } }
-Check ($byCategory.Status -eq 200 -and $byCategory.Body.data.total -ge 1 -and $catOk) "Filter by categoryId works"
+Check ($byCategory.Status -eq 200 -and $byCategory.Body.data.total -ge 2 -and $catOk) "Filter by categoryId works"
 
-$byLocation = Invoke-Api -Method GET -Path "/posts?locationId=1&size=50"
+$byLocation = Invoke-Api -Method GET -Path "/posts?locationId=11&size=50"
 $locOk = $true
-foreach ($p in $byLocation.Body.data.records) { if ([int]$p.locationId -ne 1) { $locOk = $false } }
+foreach ($p in $byLocation.Body.data.records) { if ([int]$p.locationId -ne 11) { $locOk = $false } }
 Check ($byLocation.Status -eq 200 -and $byLocation.Body.data.total -ge 1 -and $locOk) "Filter by locationId works"
 
-$from = (Get-Date).AddDays(-1).ToString("yyyy-MM-dd")
+$from = (Get-Date).AddDays(-2).ToString("yyyy-MM-dd")
 $to = (Get-Date).ToString("yyyy-MM-dd")
 $byDate = Invoke-Api -Method GET -Path "/posts?dateFrom=$from&dateTo=$to&size=50"
 Check ($byDate.Status -eq 200 -and $byDate.Body.data.total -ge 1) "Filter by dateFrom/dateTo works"
@@ -554,10 +554,16 @@ Check ($locDelete.Status -eq 200) "Admin deletes unused location"
 $locInUse = Invoke-Api -Method DELETE -Path "/admin/locations/1" -Token $adminToken
 Check ($locInUse.Status -eq 409) "Location with posts cannot be deleted"
 
+$pendingForAdmin = Invoke-Api -Method POST -Path "/posts" -Token $demoToken -Body @{
+    postType = "FOUND"; title = "smoke-pending-$suffix"; categoryId = 2; locationId = 1
+    placeDetail = "Smoke test pending location"; eventTime = $eventTime
+    description = "Smoke test pending post for admin review filter check, enough characters here."
+    imageUrls = @()
+}
 $adminPosts = Invoke-Api -Method GET -Path "/admin/posts?status=PENDING_REVIEW&size=50" -Token $adminToken
 Check ($adminPosts.Status -eq 200 -and $adminPosts.Body.data.total -ge 1) "Admin post list filters by PENDING_REVIEW"
 $adminClaims = Invoke-Api -Method GET -Path "/admin/claims?status=COMPLETED&size=50" -Token $adminToken
-Check ($adminClaims.Status -eq 200 -and $adminClaims.Body.data.total -ge 2) "Admin claim list filters by COMPLETED"
+Check ($adminClaims.Status -eq 200 -and $adminClaims.Body.data.total -ge 1) "Admin claim list filters by COMPLETED"
 $adminClaimDetail = Invoke-Api -Method GET -Path "/admin/claims/$claimId" -Token $adminToken
 Check ($adminClaimDetail.Status -eq 200 -and $adminClaimDetail.Body.data.status -eq "COMPLETED") "Admin claim detail works"
 

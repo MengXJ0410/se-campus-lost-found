@@ -252,9 +252,18 @@ class ClaimLifecycleIntegrationTest extends IntegrationTestSupport {
     void adminClaimQuery() throws Exception {
         String admin = adminToken();
         String demo = demoToken();
+        String alice = login("alice", USER_PASSWORD);
+        String bob = login("bob", USER_PASSWORD);
+        String charlie = login("charlie", USER_PASSWORD);
+
+        String title = "管理端认领查询-" + randomLetters(5);
+        long postId = createPublishedPost(admin, alice, title).path("id").asLong();
+        createClaimAndGetId(bob, postId, defaultProof(), "13734567890");
+        createClaimAndGetId(charlie, postId, defaultProof(), "13645678901");
+
         MvcResult all = doGet("/api/admin/claims?page=1&size=20", admin);
         assertEquals(200, status(all), responseText(all));
-        assertTrue(data(all).path("total").asInt() >= 7);
+        assertTrue(data(all).path("total").asInt() >= 2);
         for (JsonNode record : data(all).path("records")) {
             assertFalse(record.path("claimNo").asText().isBlank());
             assertFalse(record.path("postTitle").asText().isBlank());
@@ -268,14 +277,15 @@ class ClaimLifecycleIntegrationTest extends IntegrationTestSupport {
             assertEquals("PENDING", record.path("status").asText());
         }
 
-        MvcResult byPost = doGet("/api/admin/claims?postId=1", admin);
-        assertEquals(1, data(byPost).path("total").asInt());
+        MvcResult byPost = doGet("/api/admin/claims?postId=" + postId, admin);
+        assertEquals(2, data(byPost).path("total").asInt());
         long claimId = data(byPost).path("records").get(0).path("id").asLong();
         MvcResult detail = doGet("/api/admin/claims/" + claimId, admin);
         assertEquals(200, status(detail));
-        assertEquals("捡到一把黑色雨伞，伞柄有校徽挂件", data(detail).path("postTitle").asText());
-        assertEquals("王浩然", data(detail).path("claimantRealName").asText());
-        assertEquals("孟鑫杰", data(detail).path("publisherRealName").asText());
+        assertEquals(title, data(detail).path("postTitle").asText());
+        assertTrue(data(detail).path("claimantRealName").asText().equals("王浩然")
+                || data(detail).path("claimantRealName").asText().equals("陈雨桐"));
+        assertEquals("李思琪", data(detail).path("publisherRealName").asText());
         assertEquals(404, status(doGet("/api/admin/claims/99999999", admin)));
 
         MvcResult paged = doGet("/api/admin/claims?page=1&size=2", admin);

@@ -60,7 +60,13 @@ const routes = [
     component: () => import('@/layouts/AdminLayout.vue'),
     meta: { requiresAuth: true, requiresAdmin: true },
     children: [
-      { path: '', redirect: { name: 'adminDashboard' } },
+      { path: '', redirect: { name: 'adminHome' } },
+      {
+        path: 'home',
+        name: 'adminHome',
+        component: () => import('@/views/admin/AdminHome.vue'),
+        meta: { title: '审核首页' }
+      },
       {
         path: 'dashboard',
         name: 'adminDashboard',
@@ -129,8 +135,11 @@ router.beforeEach((to) => {
   }
   if ((to.name === 'login' || to.name === 'register') && auth.isLoggedIn) {
     const redirect = typeof to.query.redirect === 'string' ? to.query.redirect : ''
+    if (auth.isAdmin) {
+      return redirect.startsWith('/admin') ? redirect : { name: 'adminHome' }
+    }
     if (redirect && redirect.startsWith('/')) return redirect
-    return { name: auth.isAdmin ? 'adminDashboard' : 'home' }
+    return { name: 'home' }
   }
   return true
 })

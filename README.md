@@ -89,7 +89,7 @@ PENDING ──通过──> APPROVED ──发布者确认归还──> COMPLETE
 | BR-07 | 归属证明为 10–1000 字文本 + 11 位手机号；认领详情仅申请人、发布者与管理员可见，无关用户返回 404。 |
 | BR-08 | 已有认领记录的信息不可删除（发布者与管理员均受限），可下架处理。 |
 | BR-09 | 管理员违规下架 RESERVED 信息时，同步取消已通过认领并通知申请人与发布者。 |
-| BR-10 | 上传图片仅支持 JPG/PNG/GIF/WEBP，单张 ≤ 5MB、最多 5 张，按文件魔数识别真实格式；种子数据仅内置用户提供的两张真实实拍图（实验室619小米充电宝、教室621 OPPO 蓝牙耳机），其余信息不预置图片，由发布者上传真实图片。 |
+| BR-10 | 上传图片仅支持 JPG/PNG/GIF/WEBP，单张 ≤ 5MB、最多 5 张，按文件魔数识别真实格式；种子数据仅保留管理员与示例用户 2 个账号及两条带用户真实实拍图的公示信息（实验室619小米充电宝、教室621 OPPO 蓝牙耳机），不预置其它信息、认领与通知；新发布信息未上传图片时显示统一占位。 |
 | BR-11 | 通知为站内通知；用户被禁用后无法登录，已签发 JWT 立即失效。 |
 | BR-12 | 招领成功率 = 已完成信息数 ÷（公示中 + 交接中 + 已完成信息数）× 100%，保留两位小数。 |
 
@@ -122,7 +122,7 @@ PENDING ──通过──> APPROVED ──发布者确认归还──> COMPLETE
 flowchart LR
     subgraph Browser["浏览器"]
         U["用户端 Vue 3 SPA<br/>首页 / 信息大厅 / 发布 / 认领 / 通知 / 个人中心"]
-        A["管理端 Vue 3 SPA<br/>数据看板 / 用户 / 分类 / 地点 / 信息 / 认领"]
+        A["管理端 Vue 3 SPA<br/>审核首页 / 数据看板 / 用户 / 分类 / 地点 / 信息 / 认领"]
     end
 
     subgraph Frontend["frontend (Vite dev / Nginx 静态资源)"]
@@ -164,6 +164,7 @@ flowchart LR
 - **安全**：`JwtAuthenticationFilter` 每次请求解析 JWT 后从数据库校验用户存在且启用，再写入 `SecurityContext`；未认证返回统一 JSON 401，越权返回统一 JSON 403。
 - **统一响应**：`{ code, message, data }`；分页数据 `{ records, total, page, size, pages }`；异常由 `GlobalExceptionHandler` 统一转换为对应 HTTP 状态与提示。
 - **前端**：用户端与管理端共用组件与样式体系，通过路由 `meta.requiresAuth / requiresAdmin` 隔离；`auth` 与 `notification` 两个 Pinia Store 管理会话与未读角标。
+- **请求监控与启动**：`RequestFlowLogFilter` 记录 `/api/**` 请求方法、路径、响应状态、耗时与当前登录用户，结合 MyBatis DEBUG 日志输出到控制台；`启动器.bat` + `scripts/demo-ui.ps1` + `launcher.ps1` 负责启动前清理旧进程、动态选择端口、构建缺失依赖并启动 MySQL/后端/前端，`scripts/monitor.ps1` 独立窗口实时展示后端数据流。默认端口 MySQL `13307`、后端 `8080`、前端 `5173`。
 
 ---
 
@@ -286,7 +287,7 @@ se-train-ticket/                      # 本地目录名沿用，远程仓库为 
 │       │   ├── java/com/campuslostfound/
 │       │   │   ├── CampusLostFoundApplication.java
 │       │   │   ├── common/           # ApiResponse / PageResult / BusinessException / 全局异常
-│       │   │   ├── config/           # Security / Web / OpenAPI 配置
+│       │   │   ├── config/           # Security / Web / OpenAPI 配置 / RequestFlowLogFilter
 │       │   │   ├── controller/       # 用户端与管理端控制器（17 个）
 │       │   │   ├── dto/              # 请求/响应 DTO 与查询对象
 │       │   │   ├── entity/           # 7 张表对应实体
@@ -327,7 +328,7 @@ se-train-ticket/                      # 本地目录名沿用，远程仓库为 
 │   ├── monitor.ps1                   # 后端数据流监控窗口脚本（UTF-8 BOM）
 │   └── smoke-test.ps1                # 133 项端到端接口冒烟（ASCII-only）
 ├── 启动器.bat                        # Windows 一键启动入口（GBK/CP936，调用 demo-ui.ps1）
-├── docs/                             # 8 份 Markdown 课程设计文档 + 16 张截图
+├── docs/                             # 8 份 Markdown 课程设计文档 + 17 张截图
 │   └── course-design/                # 按学校模板整理的 Word 文档（任务书、设计方案、小结、报告）与交付清单
 ├── .local/                           # 本地 MySQL 数据/日志/PID/上传目录（已忽略）
 ├── .gitignore
@@ -470,11 +471,11 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
 
 ### 8.3 浏览器系统联调
 
-使用 Chromium 对最终版本逐页验证并保存 16 张截图（`docs/screenshots/`）：
+使用 Chromium 对最终版本逐页验证并保存 17 张截图（`docs/screenshots/`）：
 
-- 用户端：首页、登录、注册、信息大厅（前两张为真实实拍图：OPPO 蓝牙耳机、小米充电宝）、信息详情（展示实验室619小米充电宝实拍图）、发布信息、我的发布（含“编辑 / 换图”入口）、认领中心、消息通知、个人中心（完整演示资料，无邮箱字段）。
-- 管理端：审核首页（待审核信息 + 信息大厅）、数据看板（指标卡 + ECharts 趋势）、用户管理（姓名/学籍信息列，删除账号）、信息管理（含两张实拍图缩略图）、认领记录、分类管理、地点管理（12 个地点）。
-- 联调结论：各页面数据加载正常、无控制台错误；示例账号 `1145141919810 / 123456` 登录成功，个人中心与管理员用户页均正确展示学籍信息（无邮箱字段）。
+- 用户端：首页（精简 Hero + 综合查询 + 高发地点 + 最新信息）、登录（居中表单卡片，示例账号一键填充）、注册（居中表单卡片）、信息大厅（两条种子实拍图卡片）、信息详情（实验室619小米充电宝实拍图）、发布信息、我的发布（含“编辑 / 换图”入口）、认领中心、消息通知、个人中心（完整演示资料，无邮箱字段）。
+- 管理端：审核首页（登录后默认进入，待审核信息 + 信息大厅）、数据看板（指标卡 + ECharts 趋势/分类分布）、用户管理（姓名/学籍信息列，删除账号）、信息管理（含两张实拍图缩略图）、认领记录、分类管理、地点管理（12 个地点）。
+- 联调结论：各页面数据加载正常、无控制台错误；示例账号 `1145141919810 / 123456` 登录成功，个人中心与管理员用户页均正确展示学籍信息（无邮箱字段）；页面已移除底部页脚。
 
 ---
 
@@ -484,7 +485,7 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
 | --- | --- |
 | ![首页](docs/screenshots/home.jpg) | ![信息大厅](docs/screenshots/posts.jpg) |
 
-| 信息详情（无图占位） | 发布信息 |
+| 信息详情（实拍图） | 发布信息 |
 | --- | --- |
 | ![信息详情](docs/screenshots/post-detail.jpg) | ![发布信息](docs/screenshots/publish.jpg) |
 
@@ -496,11 +497,11 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
 | --- | --- |
 | ![登录](docs/screenshots/login.jpg) | ![个人中心](docs/screenshots/profile.jpg) |
 
-| 管理端数据看板 | 管理端信息管理 |
+| 管理端审核首页 | 管理端数据看板 |
 | --- | --- |
-| ![数据看板](docs/screenshots/admin-dashboard.jpg) | ![信息管理](docs/screenshots/admin-posts.jpg) |
+| ![审核首页](docs/screenshots/admin-home.jpg) | ![数据看板](docs/screenshots/admin-dashboard.jpg) |
 
-> 其余截图：`register.jpg`、`notifications.jpg`、`admin-users.jpg`、`admin-claims.jpg`、`admin-categories.jpg`、`admin-locations.jpg`。
+> 其余截图：`register.jpg`、`notifications.jpg`、`admin-users.jpg`、`admin-claims.jpg`、`admin-categories.jpg`、`admin-locations.jpg`、`admin-posts.jpg`。
 
 ---
 
@@ -520,8 +521,8 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
 | [docs/course-design/02课程设计任务书.docx](docs/course-design/02课程设计任务书.docx) | 按学校模板更新的课程设计任务书（Word，正式一页仅含题目/内容要求/实现技术，下方要求另起一页） |
 | [docs/course-design/03课程设计方案.docx](docs/course-design/03课程设计方案.docx) | 按学校模板更新的课程设计方案（Word，含 7 张表、核心业务、测试与 4 人组分工表） |
 | [docs/course-design/07课程设计小结.doc](docs/course-design/07课程设计小结.doc) / [.docx](docs/course-design/07课程设计小结.docx) | 课程设计小结（Word，含组员实际分工表、已实现功能、实现技术步骤、测试与其他补充） |
-| [docs/course-design/08课程设计报告.doc](docs/course-design/08课程设计报告.doc) / [.docx](docs/course-design/08课程设计报告.docx) | 课程设计报告（Word，含封面、目录、7 章正文、数据流图/数据字典/测试用例与 5 张界面截图） |
-| [docs/screenshots/](docs/screenshots/) | 16 张最终界面截图（首页、信息大厅、详情、发布、认领、通知、个人中心、管理端各页） |
+| [docs/course-design/08课程设计报告.doc](docs/course-design/08课程设计报告.doc) / [.docx](docs/course-design/08课程设计报告.docx) | 课程设计报告（Word，含封面、目录、7 章正文、数据流图/数据字典/测试用例与 10 张界面截图） |
+| [docs/screenshots/](docs/screenshots/) | 17 张最终界面截图（首页、登录、注册、信息大厅、详情、发布、我的发布、认领、通知、个人中心、审核首页、用户/信息/看板/分类/地点/认领管理） |
 
 其他根目录文件：
 

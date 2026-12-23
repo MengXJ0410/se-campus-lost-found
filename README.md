@@ -164,7 +164,6 @@ flowchart LR
 - **安全**：`JwtAuthenticationFilter` 每次请求解析 JWT 后从数据库校验用户存在且启用，再写入 `SecurityContext`；未认证返回统一 JSON 401，越权返回统一 JSON 403。
 - **统一响应**：`{ code, message, data }`；分页数据 `{ records, total, page, size, pages }`；异常由 `GlobalExceptionHandler` 统一转换为对应 HTTP 状态与提示。
 - **前端**：用户端与管理端共用组件与样式体系，通过路由 `meta.requiresAuth / requiresAdmin` 隔离；`auth` 与 `notification` 两个 Pinia Store 管理会话与未读角标。
-- **请求监控与启动**：`RequestFlowLogFilter` 记录 `/api/**` 请求方法、路径、响应状态、耗时与当前登录用户，结合 MyBatis DEBUG 日志输出到控制台；`启动器.bat` + `scripts/demo-ui.ps1` + `launcher.ps1` 负责启动前清理旧进程、动态选择端口、构建缺失依赖并启动 MySQL/后端/前端，`scripts/monitor.ps1` 独立窗口实时展示后端数据流。默认端口 MySQL `13307`、后端 `8080`、前端 `5173`。
 
 ---
 

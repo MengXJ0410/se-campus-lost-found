@@ -15,7 +15,8 @@ function Stop-OldServices {
     $patterns = @(
         @{ Name = '^mysqld\.exe$'; Cmd = 'my-local\.cnf' },
         @{ Name = '^javaw?\.exe$'; Cmd = 'campus-lost-found-backend' },
-        @{ Name = '^node\.exe$'; Cmd = 'se-train-ticket[\\/].*vite' }
+        @{ Name = '^node\.exe$'; Cmd = 'se-train-ticket[\\/].*vite' },
+        @{ Name = '^(powershell|pwsh)\.exe$'; Cmd = 'se-train-ticket[\\/].*monitor\.ps1' }
     )
     $targets = @()
     $procs = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue
@@ -31,7 +32,7 @@ function Stop-OldServices {
     foreach ($procId in ($targets | Sort-Object -Unique)) {
         & taskkill.exe /PID $procId /T /F *> $null
     }
-    Start-Sleep -Milliseconds 500
+    Start-Sleep -Milliseconds 600
     Get-ChildItem (Join-Path $root ".local") -Filter "demo-*.pid" -ErrorAction SilentlyContinue | Remove-Item -Force
 }
 
@@ -82,6 +83,10 @@ function Wait-Health([int]$Port, [int]$TimeoutSeconds) {
     exit 1
 }
 
+function Get-DemoLocal {
+    return (Join-Path $env:DEMO_ROOT ".local")
+}
+
 switch ($Action.ToLower()) {
     "cleanup" {
         Stop-OldServices
@@ -95,6 +100,51 @@ switch ($Action.ToLower()) {
     }
     "waithealth" {
         Wait-Health $Arg1 $Arg2
+    }
+    "spawn-mysql" {
+        $local = Get-DemoLocal
+        $mysqld = "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe"
+        $args = @("--defaults-file=$($env:DEMO_ROOT)\.local\my-local.cnf", "--port=$($env:DEMO_DB_PORT)")
+        Start-Process -FilePath $mysqld -ArgumentList $args -WorkingDirectory $env:DEMO_ROOT -WindowStyle Hidden `
+            -RedirectStandardOutput (Join-Path $local "mysql-demo.log") `
+            -RedirectStandardError (Join-Path $local "mysql-demo-err.log") | Out-Null
+        exit 0
+    }
+    "spawn-backend" {
+        $local = Get-DemoLocal
+        $backendDir = Join-Path $env:DEMO_ROOT "backend"
+        $javaHome = $env:JAVA_HOME
+        if (-not $javaHome) { $javaHome = "C:\Java\jdk-17" }
+        $java = Join-Path $javaHome "bin\java.exe"
+        $args = @("-jar", "target\campus-lost-found-backend-1.0.0.jar", "--spring.profiles.active=local", "--server.port=$($env:DEMO_BACKEND_PORT)")
+        Start-Process -FilePath $java -ArgumentList $args -WorkingDirectory $backendDir -WindowStyle Hidden `
+            -RedirectStandardOutput (Join-Path $local "backend-demo.log") `
+            -RedirectStandardError (Join-Path $local "backend-demo-err.log") | Out-Null
+        exit 0
+    }
+    "spawn-frontend" {
+        $local = Get-DemoLocal
+        $frontendDir = Join-Path $env:DEMO_ROOT "frontend"
+        $argLine = "npm run dev -- --host 127.0.0.1 --port $($env:DEMO_FRONTEND_PORT)"
+        Start-Process -FilePath "cmd.exe" -ArgumentList @("/c", $argLine) -WorkingDirectory $frontendDir -WindowStyle Hidden `
+            -RedirectStandardOutput (Join-Path $local "frontend-demo.log") `
+            -RedirectStandardError (Join-Path $local "frontend-demo-err.log") | Out-Null
+        exit 0
+    }
+    "spawn-monitor" {
+        $local = Get-DemoLocal
+        $monitor = Join-Path $env:DEMO_ROOT "scripts\monitor.ps1"
+        $log = Join-Path $local "backend-demo.log"
+        Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $monitor, "-LogPath", $log) -WindowStyle Normal | Out-Null
+        exit 0
+    }
+    "watchdog" {
+        $parentId = $Arg1
+        while (Get-Process -Id $parentId -ErrorAction SilentlyContinue) {
+            Start-Sleep -Milliseconds 800
+        }
+        Stop-OldServices
+        exit 0
     }
     default {
         Write-Output "Unknown action: $Action"

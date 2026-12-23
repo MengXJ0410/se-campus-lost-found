@@ -36,7 +36,9 @@ function Stop-Services {
         @{ Name = '^mysqld\.exe$'; Cmd = 'my-local\.cnf' },
         @{ Name = '^javaw?\.exe$'; Cmd = 'campus-lost-found-backend' },
         @{ Name = '^node\.exe$'; Cmd = 'se-train-ticket[\\/].*vite' },
-        @{ Name = '^(powershell|pwsh)\.exe$'; Cmd = 'se-train-ticket[\\/].*monitor\.ps1' }
+        @{ Name = '^(powershell|pwsh)\.exe$'; Cmd = '-File\s+.*se-train-ticket[\\/].*monitor\.ps1' },
+        @{ Name = '^(powershell|pwsh)\.exe$'; Cmd = '-File\s+.*se-train-ticket[\\/].*demo-ui\.ps1' },
+        @{ Name = '^(powershell|pwsh)\.exe$'; Cmd = '-File\s+.*launcher\.ps1\s+watchdog' }
     )
     $targets = @()
     $procs = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue
@@ -53,6 +55,7 @@ function Stop-Services {
         & taskkill.exe /PID $procId /T /F *> $null
     }
     Start-Sleep -Milliseconds 600
+    $script:Ran = $false
     $ErrorActionPreference = $oldErrorAction
 }
 
@@ -230,12 +233,15 @@ function Start-AllServices {
 }
 
 function Show-Menu {
+    $dbState = if (Test-LocalPort $script:DbPort) { "运行中" } else { "未运行" }
+    $backendState = if (Test-LocalPort $script:BackendPort) { "运行中" } else { "未运行" }
+    $frontendState = if (Test-LocalPort $script:FrontendPort) { "运行中" } else { "未运行" }
     Write-Host ""
     Write-Host "============================================================" -ForegroundColor Cyan
     Write-Host "  量寻失物招领 运行中" -ForegroundColor Green
-    Write-Host "  前端页面 : http://127.0.0.1:$($script:FrontendPort)"
-    Write-Host "  后端接口 : http://127.0.0.1:$($script:BackendPort)/api/health"
-    Write-Host "  MySQL    : 127.0.0.1:$($script:DbPort)"
+    Write-Host "  前端页面 : http://127.0.0.1:$($script:FrontendPort)    [$frontendState]"
+    Write-Host "  后端接口 : http://127.0.0.1:$($script:BackendPort)/api/health    [$backendState]"
+    Write-Host "  MySQL    : 127.0.0.1:$($script:DbPort)    [$dbState]"
     Write-Host "  示例账号 : 1145141919810 / 123456"
     Write-Host "  管理员   : admin / Admin@123"
     Write-Host "  监控窗口 : 后端数据流监控（API 请求/响应 + SQL 日志）"
@@ -243,9 +249,7 @@ function Show-Menu {
     Write-Host "  [ 1 ] 退出系统"
     Write-Host "  [ 2 ] 重启系统"
     Write-Host "  [ 3 ] 重置演示数据"
-    Write-Host "  [ 4 ] 打开浏览器"
-    Write-Host "  [ 5 ] 查看服务状态"
-    Write-Host "  [ 6 ] 打开日志目录"
+    Write-Host "  [ 4 ] 打开日志"
     Write-Host "============================================================" -ForegroundColor Cyan
 }
 
@@ -310,23 +314,12 @@ while ($true) {
             Reset-DemoData
         }
         "4" {
-            Start-Process "http://127.0.0.1:$($script:FrontendPort)" | Out-Null
-            Write-Host "已打开浏览器。"
-        }
-        "5" {
-            Write-Host ""
-            Write-Host "服务状态检查："
-            if (Test-LocalPort $script:DbPort) { Write-Host "  MySQL：运行中（端口 $($script:DbPort)）" -ForegroundColor Green } else { Write-Host "  MySQL：未运行（端口 $($script:DbPort)）" -ForegroundColor Red }
-            if (Test-LocalPort $script:BackendPort) { Write-Host "  后端：运行中（端口 $($script:BackendPort)）" -ForegroundColor Green } else { Write-Host "  后端：未运行（端口 $($script:BackendPort)）" -ForegroundColor Red }
-            if (Test-LocalPort $script:FrontendPort) { Write-Host "  前端：运行中（端口 $($script:FrontendPort)）" -ForegroundColor Green } else { Write-Host "  前端：未运行（端口 $($script:FrontendPort)）" -ForegroundColor Red }
-        }
-        "6" {
             Start-Process "explorer.exe" -ArgumentList $Local | Out-Null
             Write-Host "已打开日志目录: $Local"
         }
         default {
             Write-Host ""
-            Write-Host "输入无效，请输入 1-6 的数字后按回车。" -ForegroundColor Yellow
+            Write-Host "输入无效，请输入 1-4 的数字后按回车。" -ForegroundColor Yellow
         }
     }
 }

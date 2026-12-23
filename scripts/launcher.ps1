@@ -16,7 +16,7 @@ function Stop-OldServices {
         @{ Name = '^mysqld\.exe$'; Cmd = 'my-local\.cnf' },
         @{ Name = '^javaw?\.exe$'; Cmd = 'campus-lost-found-backend' },
         @{ Name = '^node\.exe$'; Cmd = 'se-train-ticket[\\/].*vite' },
-        @{ Name = '^(powershell|pwsh)\.exe$'; Cmd = 'se-train-ticket[\\/].*monitor\.ps1' }
+        @{ Name = '^(powershell|pwsh)\.exe$'; Cmd = '-File\s+.*se-train-ticket[\\/].*monitor\.ps1' }
     )
     $targets = @()
     $procs = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue

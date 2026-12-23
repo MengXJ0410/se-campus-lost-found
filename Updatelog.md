@@ -247,7 +247,7 @@
 - 新增 `start-demo.bat` 与辅助脚本 `scripts/launcher.ps1`：启动时清理本项目遗留的 MySQL/后端 Java/前端 Vite/监控进程；若默认端口被其他程序占用则自动换端口（MySQL 13307-13350、后端 8080-8099、前端 5173-5199）；缺失后端 jar 或前端依赖时自动构建/安装；通过环境变量向 Spring Boot 注入实际数据库端口、向 Vite 注入实际后端代理地址与前端端口；退出/重启时清理全部服务并释放端口。
 - 排查本机启动问题：Windows 重启后 3307 落入系统保留端口排除段（3307-3406），导致 MySQL 绑定失败；将项目 MySQL 端口统一调整为 13307，并同步配置模板、测试配置、初始化脚本与文档。
 - 修复交互与编码：最初 `start-demo.bat` 使用 UTF-8 + LF 在 `cmd.exe` 下解析乱码，改为 **GBK（CP936）编码 + CRLF 换行 + `chcp 936`**；排查“按任意键无反应”定位到 Vite/后台子进程与控制台共享 stdin 抢占按键，改为 `start-demo.bat` 仅作为中文入口调用 `scripts/demo-ui.ps1`（UTF-8 BOM + CRLF），所有后台服务采用 `Start-Process` 独立启动且 stdin 指向空文件，不再抢占控制台输入。
-- `scripts/demo-ui.ps1` 提供中文数字菜单（`Read-Host` 输入数字并回车）：`[1]` 退出系统、`[2]` 重启系统、`[3]` 重置演示数据、`[4]` 打开浏览器、`[5]` 查看服务状态、`[6]` 打开日志目录；退出、重启均自动停服、清理旧进程并释放端口。另启动隐藏 `watchdog` 监控主窗口进程，关闭主窗口后也会自动清理全部服务与端口。
+- `scripts/demo-ui.ps1` 提供精简中文数字菜单（`Read-Host` 输入数字并回车）：`[1]` 退出系统、`[2]` 重启系统、`[3]` 重置演示数据、`[4]` 打开日志；前端/后端/MySQL 的运行状态直接显示在菜单顶部“量寻失物招领 运行中”区域；退出、重启均自动停服、清理旧进程并释放端口。另启动隐藏 `watchdog` 监控主窗口进程，关闭主窗口后也会自动清理全部服务与端口。
 - 新增 `backend/.../config/RequestFlowLogFilter.java`：记录每个 `/api/**` 请求的进入、方法/路径、响应状态、耗时与当前登录用户；启动器通过 `LOGGING_LEVEL_COM_CAMPUSLOSTFOUND_MAPPER=DEBUG` 输出 MyBatis SQL/参数日志。
 - 新增 `scripts/monitor.ps1`（UTF-8 BOM + CRLF）：启动器在后端就绪后新开独立终端窗口“后端数据流监控”，实时滚动显示后端 API 请求/响应与 SQL 执行日志；重启或退出时监控窗口随项目进程一并清理。
 - 同步更新 `frontend/vite.config.js` 支持 `VITE_API_TARGET` / `VITE_PORT` 动态注入，更新 `README.md`、`environment.txt` 启动说明与端口说明，提交并推送相关代码；已自动化验证菜单流程 `5（状态）→ 2（重启）→ 1（退出）` 正常，退出后 13307/8080/5173 均释放。
